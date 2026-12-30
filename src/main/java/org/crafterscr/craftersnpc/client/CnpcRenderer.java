@@ -51,8 +51,19 @@ public class CnpcRenderer
     // El fondo debe quedar detras de los glifos en lugar de taparlos.
     private static final float DIALOGUE_BACKGROUND_DEPTH = -1.0F;
 
+    /** El retrato de una pantalla no muestra el texto flotante ni los emotes. */
+    private static boolean drawingPortrait;
+
     private final CnpcPlayerModel wideModel;
     private final CnpcPlayerModel slimModel;
+
+    /*
+     * Modelos exclusivos del retrato. PlayerAnimator deja su estado dentro
+     * del modelo, así que compartirlo con el mundo mostraría en el retrato
+     * brazos o piernas doblados por el emote.
+     */
+    private final CnpcPlayerModel portraitWideModel;
+    private final CnpcPlayerModel portraitSlimModel;
 
     public CnpcRenderer(
             EntityRendererProvider.Context context
@@ -80,6 +91,22 @@ public class CnpcRenderer
                         true
                 );
 
+        this.portraitWideModel =
+                new CnpcPlayerModel(
+                        context.bakeLayer(
+                                ModelLayers.PLAYER
+                        ),
+                        false
+                );
+
+        this.portraitSlimModel =
+                new CnpcPlayerModel(
+                        context.bakeLayer(
+                                ModelLayers.PLAYER_SLIM
+                        ),
+                        true
+                );
+
         this.addLayer(
                 new ItemInHandLayer<>(
                         this,
@@ -99,9 +126,9 @@ public class CnpcRenderer
     ) {
 
         this.model =
-                entity.isSlimModel()
-                        ? slimModel
-                        : wideModel;
+                drawingPortrait
+                        ? (entity.isSlimModel() ? portraitSlimModel : portraitWideModel)
+                        : (entity.isSlimModel() ? slimModel : wideModel);
 
         /*
          * IMPORTANTE:
@@ -168,6 +195,18 @@ public class CnpcRenderer
         );
     }
 
+    /** Dibuja con la pose normal, aunque el NPC esté haciendo un emote en el mundo. */
+    public static void drawPortrait(Runnable draw) {
+        drawingPortrait = true;
+        CnpcAnimationHooks.setSuspended(true);
+        try {
+            draw.run();
+        } finally {
+            CnpcAnimationHooks.setSuspended(false);
+            drawingPortrait = false;
+        }
+    }
+
     private void renderDialogue(
             CnpcEntity entity,
             PoseStack poseStack,
@@ -180,7 +219,8 @@ public class CnpcRenderer
         Minecraft minecraft =
                 Minecraft.getInstance();
 
-        if (text.isEmpty()
+        if (drawingPortrait
+                || text.isEmpty()
                 || entity.getDialogueTicks() <= 0
                 || minecraft.player == null
                 || entity.distanceToSqr(

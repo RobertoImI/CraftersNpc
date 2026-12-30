@@ -69,6 +69,17 @@ public final class CnpcAnimationHooks {
             (entity, arm, poseStack) -> {
             };
 
+    /** Mientras es true no se aplica ningún emote. Se usa para dibujar retratos. */
+    private static boolean suspended;
+
+    public static void setSuspended(
+            boolean value
+    ) {
+
+        suspended =
+                value;
+    }
+
     public static void registerModelHook(
             ModelAnimationHook hook
     ) {
@@ -119,6 +130,10 @@ public final class CnpcAnimationHooks {
             float ageInTicks
     ) {
 
+        if (suspended) {
+            return;
+        }
+
         modelHook.apply(
                 entity,
                 model,
@@ -131,6 +146,10 @@ public final class CnpcAnimationHooks {
             float partialTicks,
             PoseStack poseStack
     ) {
+
+        if (suspended) {
+            return;
+        }
 
         rootHook.apply(
                 entity,
@@ -145,6 +164,10 @@ public final class CnpcAnimationHooks {
             PoseStack poseStack
     ) {
 
+        if (suspended) {
+            return;
+        }
+
         heldItemBendHook.apply(
                 entity,
                 arm,
@@ -157,6 +180,10 @@ public final class CnpcAnimationHooks {
             HumanoidArm arm,
             PoseStack poseStack
     ) {
+
+        if (suspended) {
+            return;
+        }
 
         heldItemTransformHook.apply(
                 entity,

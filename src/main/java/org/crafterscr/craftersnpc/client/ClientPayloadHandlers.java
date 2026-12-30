@@ -1,8 +1,13 @@
 package org.crafterscr.craftersnpc.client;
 
+import org.crafterscr.craftersnpc.client.gui.ConversationScreen;
+import org.crafterscr.craftersnpc.client.gui.NpcConversationEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcDialogueEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcGiftEditorScreen;
+import org.crafterscr.craftersnpc.network.CloseConversationPayload;
+import org.crafterscr.craftersnpc.network.OpenConversationPayload;
+import org.crafterscr.craftersnpc.network.OpenNpcConversationEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcDialogueEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcGiftEditorPayload;
@@ -29,5 +34,27 @@ public final class ClientPayloadHandlers {
 
     public static void openNpcGiftEditor(OpenNpcGiftEditorPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> Minecraft.getInstance().setScreen(new NpcGiftEditorScreen(payload)));
+    }
+
+    public static void openNpcConversationEditor(OpenNpcConversationEditorPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> Minecraft.getInstance().setScreen(new NpcConversationEditorScreen(payload)));
+    }
+
+    public static void openConversation(OpenConversationPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (Minecraft.getInstance().screen instanceof ConversationScreen screen && screen.isWith(payload.entityId())) {
+                screen.show(payload);
+            } else {
+                Minecraft.getInstance().setScreen(new ConversationScreen(payload));
+            }
+        });
+    }
+
+    public static void closeConversation(CloseConversationPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (Minecraft.getInstance().screen instanceof ConversationScreen) {
+                Minecraft.getInstance().setScreen(null);
+            }
+        });
     }
 }

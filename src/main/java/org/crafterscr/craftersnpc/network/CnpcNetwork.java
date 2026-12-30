@@ -17,11 +17,13 @@ public final class CnpcNetwork {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("2");
+        PayloadRegistrar registrar = event.registrar("3");
         registrar.playToServer(WandWaitAdjustPayload.TYPE, WandWaitAdjustPayload.STREAM_CODEC, WandWaitAdjustPayload::handle);
         registrar.playToServer(SaveNpcEditorPayload.TYPE, SaveNpcEditorPayload.STREAM_CODEC, SaveNpcEditorPayload::handle);
         registrar.playToServer(SaveNpcDialoguePayload.TYPE, SaveNpcDialoguePayload.STREAM_CODEC, SaveNpcDialoguePayload::handle);
         registrar.playToServer(SaveNpcGiftEditorPayload.TYPE, SaveNpcGiftEditorPayload.STREAM_CODEC, SaveNpcGiftEditorPayload::handle);
+        registrar.playToServer(SaveNpcConversationPayload.TYPE, SaveNpcConversationPayload.STREAM_CODEC, SaveNpcConversationPayload::handle);
+        registrar.playToServer(ChooseConversationOptionPayload.TYPE, ChooseConversationOptionPayload.STREAM_CODEC, ChooseConversationOptionPayload::handle);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             registerClientPayloads(registrar);
         } else {
@@ -33,11 +35,17 @@ public final class CnpcNetwork {
         registrar.playToClient(OpenNpcEditorPayload.TYPE, OpenNpcEditorPayload.STREAM_CODEC, ClientPayloadHandlers::openNpcEditor);
         registrar.playToClient(OpenNpcDialogueEditorPayload.TYPE, OpenNpcDialogueEditorPayload.STREAM_CODEC, ClientPayloadHandlers::openNpcDialogueEditor);
         registrar.playToClient(OpenNpcGiftEditorPayload.TYPE, OpenNpcGiftEditorPayload.STREAM_CODEC, ClientPayloadHandlers::openNpcGiftEditor);
+        registrar.playToClient(OpenNpcConversationEditorPayload.TYPE, OpenNpcConversationEditorPayload.STREAM_CODEC, ClientPayloadHandlers::openNpcConversationEditor);
+        registrar.playToClient(OpenConversationPayload.TYPE, OpenConversationPayload.STREAM_CODEC, ClientPayloadHandlers::openConversation);
+        registrar.playToClient(CloseConversationPayload.TYPE, CloseConversationPayload.STREAM_CODEC, ClientPayloadHandlers::closeConversation);
     }
 
     private static void registerServerClientboundPayloads(PayloadRegistrar registrar) {
         registrar.playToClient(OpenNpcEditorPayload.TYPE, OpenNpcEditorPayload.STREAM_CODEC, (payload, context) -> { });
         registrar.playToClient(OpenNpcDialogueEditorPayload.TYPE, OpenNpcDialogueEditorPayload.STREAM_CODEC, (payload, context) -> { });
         registrar.playToClient(OpenNpcGiftEditorPayload.TYPE, OpenNpcGiftEditorPayload.STREAM_CODEC, (payload, context) -> { });
+        registrar.playToClient(OpenNpcConversationEditorPayload.TYPE, OpenNpcConversationEditorPayload.STREAM_CODEC, (payload, context) -> { });
+        registrar.playToClient(OpenConversationPayload.TYPE, OpenConversationPayload.STREAM_CODEC, (payload, context) -> { });
+        registrar.playToClient(CloseConversationPayload.TYPE, CloseConversationPayload.STREAM_CODEC, (payload, context) -> { });
     }
 }

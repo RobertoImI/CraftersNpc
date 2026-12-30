@@ -2,6 +2,8 @@ package org.crafterscr.craftersnpc.entity;
 
 import org.crafterscr.craftersnpc.CraftersNpc;
 import org.crafterscr.craftersnpc.route.RouteStorage;
+import org.crafterscr.craftersnpc.conversation.NpcConversation;
+import org.crafterscr.craftersnpc.entity.ai.NpcConversationController;
 import org.crafterscr.craftersnpc.entity.ai.NpcReactionController;
 import org.crafterscr.craftersnpc.entity.ai.NpcRouteController;
 import org.crafterscr.craftersnpc.entity.ai.NpcSocialController;
@@ -115,6 +117,7 @@ public class CnpcEntity extends PathfinderMob {
     private final NpcSocialController socialController = new NpcSocialController(this);
     private final NpcReactionController reactionController = new NpcReactionController(this);
     private final NpcRouteController routeController = new NpcRouteController(this);
+    private final NpcConversationController conversationController = new NpcConversationController(this);
 
     private int routeIndex;
     private boolean movingForward = true;
@@ -131,6 +134,7 @@ public class CnpcEntity extends PathfinderMob {
     private String activeScheduleRouteId = "";
     private String dialogueBankId = "";
     private NpcGiftData giftData = new NpcGiftData();
+    private NpcConversation conversation = new NpcConversation();
 
     private NightModeState nightModeState = NightModeState.NONE;
     private int nightRefugeIndex = -1;
@@ -210,6 +214,7 @@ public class CnpcEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        boolean conversing = !level().isClientSide && conversationController.tick();
 
         /*
          * Mientras exista un emote activo, PlayerAnimator debe tener
@@ -251,7 +256,7 @@ public class CnpcEntity extends PathfinderMob {
         }
 
         if (!level().isClientSide) {
-            if (tickDialogue()) {
+            if (tickDialogue() || conversing) {
                 return;
             }
             if (reactionController.tick()) {
@@ -276,6 +281,15 @@ public class CnpcEntity extends PathfinderMob {
         /* Agachado y con un objeto: regalar. Clic normal: hablar, con o sin objeto en la mano. */
         if (player.isShiftKeyDown() && acceptsGifts() && !player.getItemInHand(hand).isEmpty()) {
             return FriendshipService.giveGift(this, serverPlayer, player.getItemInHand(hand));
+        }
+
+        /* Con decisiones activadas abre la ventana; sin ellas, la frase sobre la cabeza de siempre. */
+        if (conversation.isUsable()) {
+            /* Mientras huye o ataca no conversa: hablarle no debe servir para calmarlo. */
+            if (reactionController.reactiveTicks() <= 0) {
+                conversationController.start(serverPlayer);
+            }
+            return InteractionResult.CONSUME;
         }
 
         if (!canStartDialogue()) {
@@ -346,6 +360,19 @@ public class CnpcEntity extends PathfinderMob {
     /** Disponible también en el cliente. Los gustos no se envían a los jugadores: tienen que descubrirlos. */
     public boolean acceptsGifts() {
         return entityData.get(GIFTS_ENABLED);
+    }
+
+    public NpcConversation getConversation() {
+        return conversation;
+    }
+
+    public void setConversation(NpcConversation conversation) {
+        this.conversation = conversation;
+        setPersistenceRequired();
+    }
+
+    public NpcConversationController conversations() {
+        return conversationController;
     }
 
     public NpcSocialController social() {
@@ -472,6 +499,7 @@ public class CnpcEntity extends PathfinderMob {
         }
 
         if (source.getEntity() instanceof Player player && player.isAlive()) {
+            conversationController.endAll();
             reactionController.start(player);
         }
         return true;
@@ -1564,6 +1592,7 @@ public class CnpcEntity extends PathfinderMob {
         }
         tag.put("DialoguePhrases", dialogueTag);
         tag.put("Gifts", giftData.save());
+        tag.put("Conversation", conversation.save());
         tag.put(NpcSocialController.MEMORIES_TAG, socialController.save());
 
 
@@ -1707,6 +1736,7 @@ public class CnpcEntity extends PathfinderMob {
         clearDialogue();
         giftData = tag.contains("Gifts", Tag.TAG_COMPOUND) ? NpcGiftData.load(tag.getCompound("Gifts")) : new NpcGiftData();
         syncGiftDataToClient();
+        conversation = NpcConversation.load(tag.getCompound("Conversation"));
         socialController.load(tag.getList(NpcSocialController.MEMORIES_TAG, Tag.TAG_COMPOUND));
 
         schedule.clear();
@@ -1771,6 +1801,7 @@ public class CnpcEntity extends PathfinderMob {
     public void remove(RemovalReason reason) {
         finishCurrentAction();
         if (!level().isClientSide) {
+            conversationController.endAll();
             NpcRegistry.untrack(this);
             if (reason.shouldDestroy()) {
                 NpcRegistry.releaseOnDestroy(this);

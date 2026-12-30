@@ -93,8 +93,9 @@ public class NpcEditorScreen extends Screen {
         addRenderableWidget(slimModel);
         addRenderableWidget(nightMode);
         addRenderableWidget(Button.builder(Component.literal("Temperamento: " + temperament.id()), b -> cycleTemperament(b)).bounds(rightX, y + 84, 150, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Diálogos..."), b -> saveAndOpen("cnpc edit dialogue ")).bounds(rightX, y + 120, 150, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Amistad y regalos..."), b -> saveAndOpen("cnpc gift gui ")).bounds(rightX, y + 156, 150, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Frases sueltas..."), b -> saveAndOpen("cnpc edit dialogue ")).bounds(rightX, y + 119, 150, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Amistad y regalos..."), b -> saveAndOpen("cnpc gift gui ")).bounds(rightX, y + 163, 150, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Conversación..."), b -> saveAndOpen("cnpc conversation gui ")).bounds(rightX, y + 141, 150, 20).build());
         int footerY = panelY + PANEL_HEIGHT - 32;
         addRenderableWidget(Button.builder(Component.literal("Guardar"), b -> save()).bounds(width / 2 - 105, footerY, 100, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Cancelar"), b -> onClose()).bounds(width / 2 + 5, footerY, 100, 20).build());
@@ -150,14 +151,14 @@ public class NpcEditorScreen extends Screen {
         int y = panelY + 38;
         NpcUiTheme.panel(graphics, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
         NpcUiTheme.title(graphics, font, title, width / 2, panelY + 12);
-        NpcUiTheme.section(graphics, x - 7, y - 7, 166, 190);
-        NpcUiTheme.section(graphics, x + 167, y - 7, 168, 190);
+        NpcUiTheme.section(graphics, x - 7, y - 7, 166, 194);
+        NpcUiTheme.section(graphics, x + 167, y - 7, 168, 194);
         NpcUiTheme.label(graphics, font, "Nombre (por defecto: Humanoid)", x, y);
         NpcUiTheme.label(graphics, font, "Id del NPC", x, y + 36);
         NpcUiTheme.label(graphics, font, "Skin", x, y + 72);
         NpcUiTheme.label(graphics, font, "Velocidad", x, y + 108);
         NpcUiTheme.label(graphics, font, "Ruta asignada", x, y + 144);
-        NpcUiTheme.label(graphics, font, "Guardar y abrir:", x + 174, y + 109);
+        NpcUiTheme.label(graphics, font, "Guardar y abrir:", x + 174, y + 108);
         NpcUiTheme.widgets(graphics, renderables, mouseX, mouseY, partialTick);
     }
 }
