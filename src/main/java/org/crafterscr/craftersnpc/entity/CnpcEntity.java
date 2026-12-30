@@ -5,6 +5,7 @@ import org.crafterscr.craftersnpc.route.RouteStorage;
 import org.crafterscr.craftersnpc.conversation.NpcConversation;
 import org.crafterscr.craftersnpc.entity.ai.NpcConversationController;
 import org.crafterscr.craftersnpc.entity.ai.NpcReactionController;
+import org.crafterscr.craftersnpc.shop.NpcShop;
 import org.crafterscr.craftersnpc.entity.ai.NpcRouteController;
 import org.crafterscr.craftersnpc.entity.ai.NpcSocialController;
 import org.crafterscr.craftersnpc.storage.NpcDataMigrations;
@@ -135,6 +136,7 @@ public class CnpcEntity extends PathfinderMob {
     private String dialogueBankId = "";
     private NpcGiftData giftData = new NpcGiftData();
     private NpcConversation conversation = new NpcConversation();
+    private NpcShop shop = new NpcShop();
 
     private NightModeState nightModeState = NightModeState.NONE;
     private int nightRefugeIndex = -1;
@@ -283,8 +285,8 @@ public class CnpcEntity extends PathfinderMob {
             return FriendshipService.giveGift(this, serverPlayer, player.getItemInHand(hand));
         }
 
-        /* Con decisiones activadas abre la ventana; sin ellas, la frase sobre la cabeza de siempre. */
-        if (conversation.isUsable()) {
+        /* Con decisiones o tienda activadas abre una ventana; sin ellas, la frase sobre la cabeza de siempre. */
+        if (conversation.isUsable() || shop.isOpen()) {
             /* Mientras huye o ataca no conversa: hablarle no debe servir para calmarlo. */
             if (reactionController.reactiveTicks() <= 0) {
                 conversationController.start(serverPlayer);
@@ -368,6 +370,15 @@ public class CnpcEntity extends PathfinderMob {
 
     public void setConversation(NpcConversation conversation) {
         this.conversation = conversation;
+        setPersistenceRequired();
+    }
+
+    public NpcShop getShop() {
+        return shop;
+    }
+
+    public void setShop(NpcShop shop) {
+        this.shop = shop;
         setPersistenceRequired();
     }
 
@@ -1593,6 +1604,7 @@ public class CnpcEntity extends PathfinderMob {
         tag.put("DialoguePhrases", dialogueTag);
         tag.put("Gifts", giftData.save());
         tag.put("Conversation", conversation.save());
+        tag.put("Shop", shop.save(registryAccess()));
         tag.put(NpcSocialController.MEMORIES_TAG, socialController.save());
 
 
@@ -1737,6 +1749,7 @@ public class CnpcEntity extends PathfinderMob {
         giftData = tag.contains("Gifts", Tag.TAG_COMPOUND) ? NpcGiftData.load(tag.getCompound("Gifts")) : new NpcGiftData();
         syncGiftDataToClient();
         conversation = NpcConversation.load(tag.getCompound("Conversation"));
+        shop = NpcShop.load(tag.getCompound("Shop"), registryAccess());
         socialController.load(tag.getList(NpcSocialController.MEMORIES_TAG, Tag.TAG_COMPOUND));
 
         schedule.clear();

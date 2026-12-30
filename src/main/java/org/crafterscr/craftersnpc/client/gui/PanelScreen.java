@@ -1,12 +1,14 @@
 package org.crafterscr.craftersnpc.client.gui;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 /**
  * Base de las pantallas de configuración: panel centrado que se adapta a la
@@ -82,6 +84,11 @@ abstract class PanelScreen extends Screen {
         renderContent(graphics, mouseX, mouseY);
         renderFooterText(graphics);
         NpcUiTheme.widgets(graphics, renderables, mouseX, mouseY, partialTick);
+        renderOverlay(graphics, mouseX, mouseY);
+    }
+
+    /** Lo que va por encima de todo, como la información de un ítem. */
+    protected void renderOverlay(GuiGraphics graphics, int mouseX, int mouseY) {
     }
 
     private void renderFooterText(GuiGraphics graphics) {
@@ -93,6 +100,20 @@ abstract class PanelScreen extends Screen {
             graphics.drawString(font, line, left + 8, y, warning ? NpcUiTheme.WARNING : NpcUiTheme.MUTED, false);
             y += 9;
         }
+    }
+
+    /** Casilla que solo acepta números. Vacía o en 0 conserva el último valor válido. */
+    protected EditBox numberBox(int x, int y, int boxWidth, int value, int max, String name, IntConsumer onChange) {
+        EditBox box = new EditBox(font, x, y, boxWidth, 16, Component.literal(name));
+        box.setMaxLength(Integer.toString(max).length());
+        box.setFilter(text -> text.chars().allMatch(letter -> letter >= '0' && letter <= '9'));
+        box.setValue(Integer.toString(value));
+        box.setResponder(text -> {
+            if (!text.isEmpty()) {
+                onChange.accept(Integer.parseInt(text));
+            }
+        });
+        return addRenderableWidget(box);
     }
 
     protected String shorten(String text, int maxWidth) {

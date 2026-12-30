@@ -24,7 +24,7 @@ public class NpcConversation {
 
     /** Lo que ocurre al elegir una respuesta. */
     public enum Action {
-        END, GO_TO;
+        END, GO_TO, SHOP;
 
         private static Action byName(String name) {
             for (Action action : values()) {
@@ -104,6 +104,11 @@ public class NpcConversation {
         public void goTo(Node node) {
             action = Action.GO_TO;
             target = node.id();
+        }
+
+        public void openShop() {
+            action = Action.SHOP;
+            target = 0;
         }
 
         /** Nivel de amistad necesario para elegirla. */

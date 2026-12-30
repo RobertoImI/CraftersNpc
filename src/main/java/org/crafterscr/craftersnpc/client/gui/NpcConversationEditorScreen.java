@@ -151,11 +151,17 @@ public class NpcConversationEditorScreen extends PanelScreen {
     }
 
     private String targetLabel(Option option, int maxWidth) {
+        if (option.action() == NpcConversation.Action.SHOP) {
+            return "Tienda";
+        }
         Node node = option.action() == NpcConversation.Action.GO_TO ? conversation.find(option.target()) : null;
         return node == null ? "Terminar" : shorten("> " + nodeLabel(conversation, node), maxWidth);
     }
 
     private String targetTooltip(Option option) {
+        if (option.action() == NpcConversation.Action.SHOP) {
+            return "Abre la tienda de este NPC. Clic para cambiar.";
+        }
         Node node = option.action() == NpcConversation.Action.GO_TO ? conversation.find(option.target()) : null;
         return node == null ? "Termina la conversación. Clic para cambiar." : "Lleva a: " + nodeLabel(conversation, node);
     }

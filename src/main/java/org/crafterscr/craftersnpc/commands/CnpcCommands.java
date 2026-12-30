@@ -15,6 +15,7 @@ public final class CnpcCommands {
             .then(NpcGiftCommands.register())
             .then(NpcFriendshipCommands.register())
             .then(NpcConversationCommands.register())
+            .then(NpcShopCommands.register())
             .then(NpcManagementCommands.registerSkinLooked())
             .then(NpcManagementCommands.registerEdit())
             .then(Commands.literal("npc")

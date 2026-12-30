@@ -28,11 +28,12 @@ class ConversationTargetScreen extends PanelScreen {
         this.parent = parent;
         boolean ends = option.action() == NpcConversation.Action.END;
         choices.add(new Choice("Terminar la conversación", NpcUiTheme.DISLIKED, ends, option::endConversation));
+        choices.add(new Choice("Abrir la tienda", NpcUiTheme.WARNING, option.action() == NpcConversation.Action.SHOP, option::openShop));
         if (conversation.nodes().size() < NpcConversation.MAX_NODES) {
             choices.add(new Choice("+ Llevar a un diálogo nuevo", NpcUiTheme.ACCENT, false, () -> option.goTo(conversation.addNode(""))));
         }
         for (Node node : conversation.nodes()) {
-            boolean current = !ends && option.target() == node.id();
+            boolean current = option.action() == NpcConversation.Action.GO_TO && option.target() == node.id();
             choices.add(new Choice("Ir a " + NpcConversationEditorScreen.nodeLabel(conversation, node), NpcUiTheme.TEXT, current, () -> option.goTo(node)));
         }
     }

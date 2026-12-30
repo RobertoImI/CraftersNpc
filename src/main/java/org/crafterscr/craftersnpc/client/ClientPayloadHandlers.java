@@ -5,12 +5,16 @@ import org.crafterscr.craftersnpc.client.gui.NpcConversationEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcDialogueEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcGiftEditorScreen;
+import org.crafterscr.craftersnpc.client.gui.NpcShopEditorScreen;
+import org.crafterscr.craftersnpc.client.gui.ShopScreen;
 import org.crafterscr.craftersnpc.network.CloseConversationPayload;
 import org.crafterscr.craftersnpc.network.OpenConversationPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcConversationEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcDialogueEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcGiftEditorPayload;
+import org.crafterscr.craftersnpc.network.OpenNpcShopEditorPayload;
+import org.crafterscr.craftersnpc.network.OpenShopPayload;
 
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -24,7 +28,7 @@ public final class ClientPayloadHandlers {
 
     public static void openNpcEditor(OpenNpcEditorPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> Minecraft.getInstance().setScreen(new NpcEditorScreen(payload.entityId(), payload.npcId(), payload.npcName(), payload.skinId(),
-                payload.hasUrlSkin(), payload.slimModel(), payload.speed(), payload.temperament(), payload.routeId(), payload.nightMode(), payload.damageEnabled(), payload.skinIds(), payload.routeIds())));
+                payload.skinUrl(), payload.slimModel(), payload.speed(), payload.temperament(), payload.routeId(), payload.nightMode(), payload.damageEnabled(), payload.skinIds(), payload.routeIds())));
     }
 
     public static void openNpcDialogueEditor(OpenNpcDialogueEditorPayload payload, IPayloadContext context) {
@@ -50,9 +54,23 @@ public final class ClientPayloadHandlers {
         });
     }
 
+    public static void openNpcShopEditor(OpenNpcShopEditorPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> Minecraft.getInstance().setScreen(new NpcShopEditorScreen(payload)));
+    }
+
+    public static void openShop(OpenShopPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (Minecraft.getInstance().screen instanceof ShopScreen screen && screen.isWith(payload.entityId())) {
+                screen.update(payload);
+            } else {
+                Minecraft.getInstance().setScreen(new ShopScreen(payload));
+            }
+        });
+    }
+
     public static void closeConversation(CloseConversationPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (Minecraft.getInstance().screen instanceof ConversationScreen) {
+            if (Minecraft.getInstance().screen instanceof ConversationScreen || Minecraft.getInstance().screen instanceof ShopScreen) {
                 Minecraft.getInstance().setScreen(null);
             }
         });

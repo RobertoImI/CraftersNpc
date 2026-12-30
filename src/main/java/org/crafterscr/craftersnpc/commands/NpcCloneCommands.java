@@ -14,6 +14,7 @@ import org.crafterscr.craftersnpc.entity.CnpcEntity;
 import org.crafterscr.craftersnpc.entity.FixedPositionNpc;
 import org.crafterscr.craftersnpc.entity.NpcRegistry;
 import org.crafterscr.craftersnpc.entity.ai.NpcSocialController;
+import org.crafterscr.craftersnpc.shop.NpcShop;
 import org.crafterscr.craftersnpc.preset.NpcPresetStorage;
 
 import java.util.Locale;
@@ -87,6 +88,7 @@ final class NpcCloneCommands {
 
         /* La copia es otra persona: no hereda la amistad de los jugadores con el original. */
         snapshot.remove(NpcSocialController.MEMORIES_TAG);
+        NpcShop.clearSales(snapshot.getCompound("Shop"));
 
         /*
          * Un NPC fixed debe quedar anclado al lugar donde se pega la copia,

@@ -14,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** Ventana de conversación del jugador, en la parte baja para seguir viendo al NPC. */
@@ -70,7 +69,8 @@ public class ConversationScreen extends Screen {
         textX = left + 10 + (portrait ? PORTRAIT + 8 : 0);
         textWidth = left + panelWidth - 10 - textX;
 
-        lines = wrap(view.text(), textWidth);
+        /* Se divide en líneas antes de escribir letra a letra, para que las palabras no salten de línea a medias. */
+        lines = NpcUiTheme.wrap(font, view.text(), textWidth);
         totalLetters = lines.stream().mapToInt(String::length).sum();
         int choices = Math.max(1, view.choices().size());
         int fixedHeight = 24 + 6 + choices * CHOICE + 7;
@@ -84,32 +84,6 @@ public class ConversationScreen extends Screen {
     private CnpcEntity npc() {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.level != null && minecraft.level.getEntity(view.entityId()) instanceof CnpcEntity npc ? npc : null;
-    }
-
-    /** Divide en líneas antes de escribir letra a letra, para que las palabras no salten de línea a medias. */
-    private List<String> wrap(String text, int maxWidth) {
-        List<String> result = new ArrayList<>();
-        for (String paragraph : text.split("\n", -1)) {
-            String line = "";
-            for (String word : paragraph.split(" ")) {
-                String joined = line.isEmpty() ? word : line + " " + word;
-                if (font.width(joined) <= maxWidth) {
-                    line = joined;
-                    continue;
-                }
-                if (!line.isEmpty()) {
-                    result.add(line);
-                }
-                while (font.width(word) > maxWidth) {
-                    String part = font.plainSubstrByWidth(word, maxWidth);
-                    result.add(part);
-                    word = word.substring(part.length());
-                }
-                line = word;
-            }
-            result.add(line);
-        }
-        return result;
     }
 
     @Override
@@ -152,7 +126,7 @@ public class ConversationScreen extends Screen {
         float lookX = (float) Math.atan((x + PORTRAIT / 2.0F - mouseX) / 80.0F);
         float lookY = (float) Math.atan((y + 25.0F - mouseY) / 80.0F);
         CnpcRenderer.drawPortrait(() -> InventoryScreen.renderEntityInInventoryFollowsAngle(graphics,
-                x + 1, y + 1, x + PORTRAIT - 1, y + PORTRAIT + 13, 52, 0.42F, lookX, lookY, npc));
+                x + 1, y + 1, x + PORTRAIT - 1, y + PORTRAIT + 13, 52, 0.54F, lookX, lookY, npc));
     }
 
     private void renderHeader(GuiGraphics graphics) {

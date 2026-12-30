@@ -41,6 +41,7 @@ class ItemPickerScreen extends Screen {
     private List<ItemEntryView> visible = List.of();
     private Filter filter = Filter.ALL;
     private String query = "";
+    private Consumer<ItemStack> onPickStack;
     private int scrollRow;
     private int left;
     private int top;
@@ -61,6 +62,14 @@ class ItemPickerScreen extends Screen {
         return new ItemPickerScreen(parent, title, false, List.of(), chosen -> chosen.forEach(onDone));
     }
 
+    /** Elige un solo ítem. Desde "Mi inventario" conserva encantamientos y nombre. */
+    static ItemPickerScreen stack(Screen parent, String title, Consumer<ItemStack> onPick) {
+        ItemPickerScreen screen = new ItemPickerScreen(parent, title, false, List.of(), chosen -> { });
+        screen.onPickStack = onPick;
+        screen.loadExactInventory();
+        return screen;
+    }
+
     private ItemPickerScreen(Screen parent, String title, boolean multiple, List<String> current, Consumer<Set<String>> onDone) {
         super(Component.literal(title));
         this.parent = parent;
@@ -68,6 +77,20 @@ class ItemPickerScreen extends Screen {
         this.onDone = onDone;
         this.selected = new LinkedHashSet<>(current);
         loadEntries();
+    }
+
+    private void loadExactInventory() {
+        inventory.clear();
+        if (Minecraft.getInstance().player == null) {
+            return;
+        }
+        List<ItemStack> stacks = Minecraft.getInstance().player.getInventory().items;
+        for (int slot = 0; slot < stacks.size(); slot++) {
+            ItemStack stack = stacks.get(slot);
+            if (!stack.isEmpty() && inventory.stream().noneMatch(entry -> ItemStack.isSameItemSameComponents(entry.icon(), stack))) {
+                inventory.add(ItemEntryView.ofStack(stack, slot));
+            }
+        }
     }
 
     private void loadEntries() {
@@ -187,7 +210,10 @@ class ItemPickerScreen extends Screen {
             return clickWidgets(mouseX, mouseY, button);
         }
         NpcGiftEditorScreen.playClick();
-        if (!multiple) {
+        if (onPickStack != null) {
+            onPickStack.accept(entry.icon().copyWithCount(1));
+            onClose();
+        } else if (!multiple) {
             selected.clear();
             selected.add(entry.key());
             finish();

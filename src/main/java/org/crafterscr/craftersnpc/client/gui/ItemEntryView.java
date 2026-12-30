@@ -31,6 +31,14 @@ record ItemEntryView(String key, ItemStack icon, String name, List<String> detai
         return new ItemEntryView(id, stack, name, List.of(id), normalize(name + " " + id));
     }
 
+    /** Un ítem concreto del inventario, con sus encantamientos y su nombre. */
+    static ItemEntryView ofStack(ItemStack stack, int slot) {
+        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        String name = stack.getHoverName().getString();
+        List<String> details = stack.getComponentsPatch().isEmpty() ? List.of(id) : List.of(id, "Con su nombre, encantamientos o desgaste");
+        return new ItemEntryView(id + "@" + slot, stack.copyWithCount(1), name, details, normalize(name + " " + id));
+    }
+
     static ItemEntryView ofGroup(TagKey<Item> tag) {
         List<ItemStack> members = new ArrayList<>();
         for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {

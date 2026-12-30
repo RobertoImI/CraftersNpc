@@ -3,6 +3,7 @@ package org.crafterscr.craftersnpc.network;
 import org.crafterscr.craftersnpc.CraftersNpc;
 import org.crafterscr.craftersnpc.entity.CnpcEntity;
 import org.crafterscr.craftersnpc.entity.NpcRegistry;
+import org.crafterscr.craftersnpc.skin.SkinUrl;
 import org.crafterscr.craftersnpc.route.RouteStorage;
 
 import net.minecraft.network.FriendlyByteBuf;
@@ -18,7 +19,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.Locale;
 
-public record SaveNpcEditorPayload(int entityId, String npcId, String npcName, String skinId, boolean useUrlSkin, boolean slimModel, double speed,
+public record SaveNpcEditorPayload(int entityId, String npcId, String npcName, String skinId, boolean useUrlSkin, String skinUrl, boolean slimModel, double speed,
                                    String temperament, String routeId, boolean nightMode, boolean damageEnabled) implements CustomPacketPayload {
     private static final int MAX_ID_LENGTH = 64;
     public static final Type<SaveNpcEditorPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CraftersNpc.MODID, "save_npc_editor"));
@@ -29,6 +30,7 @@ public record SaveNpcEditorPayload(int entityId, String npcId, String npcName, S
                 buf.writeUtf(payload.npcName(), CnpcEntity.MAX_DISPLAY_NAME_LENGTH);
                 buf.writeUtf(payload.skinId(), MAX_ID_LENGTH);
                 buf.writeBoolean(payload.useUrlSkin());
+                buf.writeUtf(payload.skinUrl(), SkinUrl.MAX_LENGTH);
                 buf.writeBoolean(payload.slimModel());
                 buf.writeDouble(payload.speed());
                 buf.writeUtf(payload.temperament(), 32);
@@ -36,7 +38,7 @@ public record SaveNpcEditorPayload(int entityId, String npcId, String npcName, S
                 buf.writeBoolean(payload.nightMode());
                 buf.writeBoolean(payload.damageEnabled());
             },
-            buf -> new SaveNpcEditorPayload(buf.readInt(), buf.readUtf(MAX_ID_LENGTH), buf.readUtf(CnpcEntity.MAX_DISPLAY_NAME_LENGTH), buf.readUtf(MAX_ID_LENGTH), buf.readBoolean(), buf.readBoolean(), buf.readDouble(),
+            buf -> new SaveNpcEditorPayload(buf.readInt(), buf.readUtf(MAX_ID_LENGTH), buf.readUtf(CnpcEntity.MAX_DISPLAY_NAME_LENGTH), buf.readUtf(MAX_ID_LENGTH), buf.readBoolean(), buf.readUtf(SkinUrl.MAX_LENGTH), buf.readBoolean(), buf.readDouble(),
                     buf.readUtf(32), buf.readUtf(MAX_ID_LENGTH), buf.readBoolean(), buf.readBoolean())
     );
 
@@ -86,11 +88,7 @@ public record SaveNpcEditorPayload(int entityId, String npcId, String npcName, S
 
         npc.setNpcId(newNpcId);
         npc.setNpcName(payload.npcName());
-        String skinId = sanitizeId(payload.skinId());
-        String selectedSkinId = skinId.isBlank() ? "steve" : skinId;
-        if (!payload.useUrlSkin() && (!selectedSkinId.equals(npc.getSkinId()) || !npc.getSkinUrl().isBlank())) {
-            npc.setSkinId(selectedSkinId);
-        }
+        applySkin(npc, payload, player);
         npc.setSlimModel(payload.slimModel());
         npc.setWalkSpeed(Double.isFinite(payload.speed()) ? Mth.clamp(payload.speed(), 0.05D, 1.0D) : CnpcEntity.DEFAULT_WALK_SPEED);
         npc.setTemperament(CnpcEntity.Temperament.fromId(payload.temperament()));
@@ -103,6 +101,27 @@ public record SaveNpcEditorPayload(int entityId, String npcId, String npcName, S
          * ajuste global, así que guardar un NPC podía revertir '/cnpc npc damage'.
          */
         player.sendSystemMessage(Component.literal("NPC actualizado desde la GUI: " + npc.getNpcId()));
+    }
+
+    /** Si la URL no sirve se avisa y se conserva la skin anterior; lo demás se guarda igual. */
+    private static void applySkin(CnpcEntity npc, SaveNpcEditorPayload payload, ServerPlayer player) {
+        if (payload.useUrlSkin()) {
+            try {
+                String url = SkinUrl.validate(payload.skinUrl());
+                if (!url.equals(npc.getSkinUrl())) {
+                    npc.setSkinUrl(url);
+                    player.sendSystemMessage(Component.literal("Skin por URL aplicada. Si no aparece, revisa que la URL abra directo una imagen PNG de 64x64."));
+                }
+            } catch (IllegalArgumentException exception) {
+                player.sendSystemMessage(Component.literal("No se cambió la skin: " + exception.getMessage()));
+            }
+            return;
+        }
+        String skinId = sanitizeId(payload.skinId());
+        String selectedSkinId = skinId.isBlank() ? "steve" : skinId;
+        if (!selectedSkinId.equals(npc.getSkinId()) || !npc.getSkinUrl().isBlank()) {
+            npc.setSkinId(selectedSkinId);
+        }
     }
 
     /**

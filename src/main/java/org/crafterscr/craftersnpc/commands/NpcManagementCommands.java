@@ -23,7 +23,6 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.nio.file.Path;
-import java.net.URI;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
@@ -112,7 +111,7 @@ final class NpcManagementCommands {
         ServerPlayer player = context.getSource().getPlayerOrException();
         CnpcEntity npc = CnpcCommandUtils.requireLookedNpc(context);
         boolean damageEnabled = NpcSettingsStorage.get(player.serverLevel()).isNpcDamageEnabled();
-        PacketDistributor.sendToPlayer(player, new OpenNpcEditorPayload(npc.getId(), npc.getNpcId(), npc.getNpcName(), npc.getSkinId(), !npc.getSkinUrl().isBlank(), npc.isSlimModel(),
+        PacketDistributor.sendToPlayer(player, new OpenNpcEditorPayload(npc.getId(), npc.getNpcId(), npc.getNpcName(), npc.getSkinId(), npc.getSkinUrl(), npc.isSlimModel(),
                 npc.getWalkSpeed(), npc.getTemperament().id(), npc.getAssignedRouteId(), npc.isNightModeOnly(), damageEnabled,
                 SkinDirectory.listSkins(), RouteStorage.get(player.serverLevel()).routeIds().stream().sorted().toList()));
         return 1;
@@ -140,7 +139,7 @@ final class NpcManagementCommands {
         CnpcEntity npc = CnpcCommandUtils.requireLookedNpc(context);
         String validatedUrl;
         try {
-            validatedUrl = validateSkinUrl(url);
+            validatedUrl = SkinUrl.validate(url);
         } catch (IllegalArgumentException exception) {
             context.getSource().sendFailure(Component.literal(exception.getMessage()));
             return 0;
@@ -148,23 +147,6 @@ final class NpcManagementCommands {
         npc.setSkinUrl(validatedUrl);
         context.getSource().sendSuccess(() -> Component.literal("Skin URL del CNPC actualizada. Los clientes la descargarán automáticamente."), true);
         return 1;
-    }
-
-    private static String validateSkinUrl(String value) {
-        if (value.length() > 2048) {
-            throw new IllegalArgumentException("La URL de la skin es demasiado larga (máximo 2048 caracteres).");
-        }
-        URI uri;
-        try {
-            uri = URI.create(value);
-        } catch (IllegalArgumentException exception) {
-            throw new IllegalArgumentException("La URL de la skin no es válida.");
-        }
-        if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
-                || uri.getHost() == null) {
-            throw new IllegalArgumentException("La skin debe usar una URL http o https absoluta.");
-        }
-        return uri.toASCIIString();
     }
 
     static int setSkinById(CommandContext<CommandSourceStack> context, String npcId, String skin) throws CommandSyntaxException {

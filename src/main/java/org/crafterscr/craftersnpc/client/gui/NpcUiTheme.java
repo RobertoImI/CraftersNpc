@@ -4,6 +4,10 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
 
 final class NpcUiTheme {
     static final int PANEL = 0xE61A1E28;
@@ -20,6 +24,69 @@ final class NpcUiTheme {
     static final int WARNING = 0xFFFFC857;
 
     private NpcUiTheme() { }
+
+    /** Divide un texto en líneas; las palabras más anchas que la línea se parten. */
+    static List<String> wrap(Font font, String text, int maxWidth) {
+        List<String> result = new ArrayList<>();
+        for (String paragraph : text.split("\n", -1)) {
+            String line = "";
+            for (String word : paragraph.split(" ")) {
+                String joined = line.isEmpty() ? word : line + " " + word;
+                if (font.width(joined) <= maxWidth) {
+                    line = joined;
+                    continue;
+                }
+                if (!line.isEmpty()) {
+                    result.add(line);
+                }
+                while (font.width(word) > maxWidth) {
+                    String part = font.plainSubstrByWidth(word, maxWidth);
+                    result.add(part);
+                    word = word.substring(part.length());
+                }
+                line = word;
+            }
+            result.add(line);
+        }
+        return result;
+    }
+
+    /** Como wrap, pero con un máximo de líneas; si no cabe, la última termina en puntos. */
+    static List<String> wrap(Font font, String text, int maxWidth, int maxLines) {
+        List<String> lines = wrap(font, text, maxWidth);
+        if (lines.size() <= maxLines) {
+            return lines;
+        }
+        List<String> result = new ArrayList<>(lines.subList(0, maxLines));
+        result.set(maxLines - 1, font.plainSubstrByWidth(lines.get(maxLines - 1), maxWidth - font.width("...")) + "...");
+        return result;
+    }
+
+    /** Etiqueta de color alineada a la derecha. Devuelve el ancho que ocupa. */
+    static int badge(GuiGraphics graphics, Font font, String text, int right, int y, int color) {
+        int badgeWidth = badgeWidth(font, text);
+        graphics.fill(right - badgeWidth, y, right, y + 11, color);
+        graphics.drawString(font, text, right - badgeWidth + 3, y + 2, TEXT, false);
+        return badgeWidth;
+    }
+
+    static int badgeWidth(Font font, String text) {
+        return font.width(text) + 5;
+    }
+
+    /** Ítem dibujado a otro tamaño; 1 = 16 píxeles. */
+    static void scaledItem(GuiGraphics graphics, ItemStack stack, int x, int y, float scale) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.renderItem(stack, 0, 0);
+        graphics.pose().popPose();
+    }
+
+    /** Cantidad corta para que quepa sobre un ítem: 1500 se ve como 1k. */
+    static String compact(int amount) {
+        return amount >= 1000 ? amount / 1000 + "k" : Integer.toString(amount);
+    }
 
     /** Casilla de 18x18 para un ítem. */
     static void slot(GuiGraphics graphics, int x, int y, int borderColor) {
