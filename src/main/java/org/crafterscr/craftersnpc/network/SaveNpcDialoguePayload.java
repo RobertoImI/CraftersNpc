@@ -4,15 +4,14 @@ import org.crafterscr.craftersnpc.CraftersNpc;
 import org.crafterscr.craftersnpc.dialogue.DialogueBankStorage;
 import org.crafterscr.craftersnpc.dialogue.DialogueEntry;
 import org.crafterscr.craftersnpc.entity.CnpcEntity;
+import org.crafterscr.craftersnpc.entity.NpcRegistry;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
@@ -86,7 +85,7 @@ public record SaveNpcDialoguePayload(int entityId, String bankId, List<DialogueE
         if (!player.hasPermissions(2)) {
             return;
         }
-        CnpcEntity npc = findNpc(player, payload.entityId());
+        CnpcEntity npc = NpcRegistry.findByEntityId(player.getServer(), payload.entityId()).orElse(null);
         if (npc == null) {
             player.sendSystemMessage(Component.literal("No se guardaron los diálogos: el NPC ya no está cargado."));
             return;
@@ -100,16 +99,5 @@ public record SaveNpcDialoguePayload(int entityId, String bankId, List<DialogueE
         DialogueBankStorage storage = DialogueBankStorage.get(player.serverLevel());
         payload.bankEntries().forEach(storage::saveBank);
         player.sendSystemMessage(Component.literal("Diálogos guardados para " + npc.getNpcId() + "."));
-    }
-
-    /** La pantalla se abre por ID a cualquier distancia, así que se busca en todas las dimensiones. */
-    private static CnpcEntity findNpc(ServerPlayer player, int entityId) {
-        for (ServerLevel level : player.getServer().getAllLevels()) {
-            Entity entity = level.getEntity(entityId);
-            if (entity instanceof CnpcEntity npc) {
-                return npc;
-            }
-        }
-        return null;
     }
 }

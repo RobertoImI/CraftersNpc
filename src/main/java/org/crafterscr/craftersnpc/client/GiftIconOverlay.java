@@ -17,12 +17,13 @@ public final class GiftIconOverlay {
 
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.screen != null || minecraft.hitResult == null || minecraft.player.getMainHandItem().isEmpty()) return;
+        if (minecraft.player == null || minecraft.screen != null || minecraft.hitResult == null || minecraft.player.getMainHandItem().isEmpty() || !minecraft.player.isShiftKeyDown()) return;
         if (!(minecraft.hitResult instanceof EntityHitResult entityHit) || !(entityHit.getEntity() instanceof CnpcEntity npc)) return;
-        if (!npc.acceptsGiftClient(minecraft.player.getMainHandItem())) return;
+        if (!npc.acceptsGifts()) return;
         GuiGraphics graphics = event.getGuiGraphics();
         int x = graphics.guiWidth() / 2 - SIZE / 2;
         int y = graphics.guiHeight() / 2 - SIZE / 2;
         graphics.blit(GIFT_ICON, x, y, 0, 0, SIZE, SIZE, SIZE, SIZE);
+        graphics.drawCenteredString(minecraft.font, "Regalar a " + npc.getName().getString(), graphics.guiWidth() / 2, y + SIZE + 6, 0xFFFFFFFF);
     }
 }

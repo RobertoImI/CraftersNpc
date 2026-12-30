@@ -8,7 +8,7 @@ import org.crafterscr.craftersnpc.entity.ai.NpcSocialController;
 import org.crafterscr.craftersnpc.storage.NpcDataMigrations;
 import org.crafterscr.craftersnpc.storage.NpcSettingsStorage;
 import org.crafterscr.craftersnpc.gift.NpcGiftData;
-import org.crafterscr.craftersnpc.gift.NpcGiftHandler;
+import org.crafterscr.craftersnpc.friendship.FriendshipService;
 
 import org.crafterscr.craftersnpc.behavior.action.NpcAction;
 import org.crafterscr.craftersnpc.behavior.action.NpcActionRegistry;
@@ -73,8 +73,6 @@ public class CnpcEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> DIALOGUE_TEXT = SynchedEntityData.defineId(CnpcEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> DIALOGUE_TICKS = SynchedEntityData.defineId(CnpcEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> GIFTS_ENABLED = SynchedEntityData.defineId(CnpcEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<String> GIFT_LIKED_ITEMS = SynchedEntityData.defineId(CnpcEntity.class, EntityDataSerializers.STRING);
-    private static final EntityDataAccessor<String> GIFT_FAVORITE_ITEMS = SynchedEntityData.defineId(CnpcEntity.class, EntityDataSerializers.STRING);
 
     /*
      * ==========================================
@@ -188,8 +186,6 @@ public class CnpcEntity extends PathfinderMob {
         builder.define(DIALOGUE_TEXT, "");
         builder.define(DIALOGUE_TICKS, 0);
         builder.define(GIFTS_ENABLED, false);
-        builder.define(GIFT_LIKED_ITEMS, "");
-        builder.define(GIFT_FAVORITE_ITEMS, "");
         builder.define(
                 ANIMATION_YAW,
                 0.0F
@@ -267,13 +263,7 @@ public class CnpcEntity extends PathfinderMob {
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (!player.getItemInHand(hand).isEmpty()) {
-            if (level().isClientSide) {
-                return acceptsGiftClient(player.getItemInHand(hand)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
-            }
-            if (player instanceof ServerPlayer serverPlayer) {
-                return NpcGiftHandler.tryHandle(this, serverPlayer, player.getItemInHand(hand));
-            }
+        if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
         if (level().isClientSide) {
@@ -281,6 +271,11 @@ public class CnpcEntity extends PathfinderMob {
         }
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
+        }
+
+        /* Agachado y con un objeto: regalar. Clic normal: hablar, con o sin objeto en la mano. */
+        if (player.isShiftKeyDown() && acceptsGifts() && !player.getItemInHand(hand).isEmpty()) {
+            return FriendshipService.giveGift(this, serverPlayer, player.getItemInHand(hand));
         }
 
         if (!canStartDialogue()) {
@@ -348,22 +343,17 @@ public class CnpcEntity extends PathfinderMob {
         setPersistenceRequired();
     }
 
-    public boolean acceptsGiftClient(net.minecraft.world.item.ItemStack stack) {
-        if (stack.isEmpty() || !entityData.get(GIFTS_ENABLED)) return false;
-        String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        return containsSyncedGiftItem(entityData.get(GIFT_LIKED_ITEMS), itemId) || containsSyncedGiftItem(entityData.get(GIFT_FAVORITE_ITEMS), itemId);
+    /** Disponible también en el cliente. Los gustos no se envían a los jugadores: tienen que descubrirlos. */
+    public boolean acceptsGifts() {
+        return entityData.get(GIFTS_ENABLED);
+    }
+
+    public NpcSocialController social() {
+        return socialController;
     }
 
     private void syncGiftDataToClient() {
         entityData.set(GIFTS_ENABLED, giftData.isEnabled());
-        entityData.set(GIFT_LIKED_ITEMS, String.join(",", giftData.likedItems()));
-        entityData.set(GIFT_FAVORITE_ITEMS, String.join(",", giftData.favoriteItems()));
-    }
-
-    private static boolean containsSyncedGiftItem(String csv, String itemId) {
-        if (csv.isBlank()) return false;
-        for (String value : csv.split(",")) if (value.equals(itemId)) return true;
-        return false;
     }
 
     public String getDialogueText() {
@@ -467,6 +457,11 @@ public class CnpcEntity extends PathfinderMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        /* El golpe afecta la amistad aunque el daño a NPCs esté desactivado. */
+        if (!level().isClientSide && source.getEntity() instanceof ServerPlayer attacker) {
+            FriendshipService.onHit(this, attacker);
+        }
+
         if (!level().isClientSide && level() instanceof ServerLevel serverLevel && !NpcSettingsStorage.get(serverLevel).isNpcDamageEnabled()) {
             return false;
         }
@@ -1569,6 +1564,7 @@ public class CnpcEntity extends PathfinderMob {
         }
         tag.put("DialoguePhrases", dialogueTag);
         tag.put("Gifts", giftData.save());
+        tag.put(NpcSocialController.MEMORIES_TAG, socialController.save());
 
 
         ListTag scheduleTag = new ListTag();
@@ -1711,7 +1707,7 @@ public class CnpcEntity extends PathfinderMob {
         clearDialogue();
         giftData = tag.contains("Gifts", Tag.TAG_COMPOUND) ? NpcGiftData.load(tag.getCompound("Gifts")) : new NpcGiftData();
         syncGiftDataToClient();
-
+        socialController.load(tag.getList(NpcSocialController.MEMORIES_TAG, Tag.TAG_COMPOUND));
 
         schedule.clear();
         activeScheduleRouteId = "";

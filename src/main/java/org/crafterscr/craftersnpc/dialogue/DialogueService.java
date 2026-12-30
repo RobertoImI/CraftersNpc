@@ -1,6 +1,8 @@
 package org.crafterscr.craftersnpc.dialogue;
 
 import org.crafterscr.craftersnpc.entity.CnpcEntity;
+import org.crafterscr.craftersnpc.friendship.FriendshipService;
+import org.crafterscr.craftersnpc.gift.NpcGiftMessages;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +25,13 @@ public final class DialogueService {
 
     public static boolean startConversation(CnpcEntity npc, ServerPlayer player) {
         List<DialogueEntry> entries = availableEntries(npc);
+        List<DialogueEntry> friendly = friendlyEntries(npc, player);
+
+        /* La mitad de las veces usa una frase desbloqueada por amistad, para que se note el cambio de trato. */
+        boolean useFriendly = !friendly.isEmpty() && (entries.isEmpty() || npc.getRandom().nextBoolean());
+        if (useFriendly) {
+            entries = friendly;
+        }
         if (entries.isEmpty()) {
             return false;
         }
@@ -35,11 +44,30 @@ public final class DialogueService {
          * La sustitución se hace únicamente sobre la copia que verá el
          * jugador, por lo que un mismo diálogo funciona para todos.
          */
-        String displayText = resolvePlaceholders(entry.text(), player);
-
-        npc.markDialogueUsed(phraseIndex, entry.text());
-        npc.startDialogue(displayText, durationTicks(displayText), player);
+        npc.markDialogueUsed(useFriendly ? -1 : phraseIndex, entry.text());
+        say(npc, player, entry.text());
+        FriendshipService.onTalk(npc, player);
         return true;
+    }
+
+    /** Muestra un texto sobre el NPC, con @player resuelto y una duración acorde a su longitud. */
+    public static void say(CnpcEntity npc, ServerPlayer player, String text) {
+        if (text == null || text.isBlank()) {
+            return;
+        }
+        String displayText = resolvePlaceholders(text, player);
+        npc.startDialogue(displayText, durationTicks(displayText), player);
+    }
+
+    private static List<DialogueEntry> friendlyEntries(CnpcEntity npc, ServerPlayer player) {
+        List<DialogueEntry> entries = new ArrayList<>();
+        if (npc.getGiftData().isEnabled()) {
+            int reached = FriendshipService.levelOf(npc, player).ordinal();
+            for (int level = 1; level <= reached; level++) {
+                npc.getGiftData().messages().get(NpcGiftMessages.talkType(level)).forEach(text -> entries.add(DialogueEntry.generic(text)));
+            }
+        }
+        return entries;
     }
 
     /**

@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.crafterscr.craftersnpc.entity.CnpcEntity;
 import org.crafterscr.craftersnpc.entity.FixedPositionNpc;
 import org.crafterscr.craftersnpc.entity.NpcRegistry;
+import org.crafterscr.craftersnpc.entity.ai.NpcSocialController;
 import org.crafterscr.craftersnpc.preset.NpcPresetStorage;
 
 import java.util.Locale;
@@ -83,6 +84,9 @@ final class NpcCloneCommands {
          * el mismo ID del original. La copia nace directamente con su ID único.
          */
         snapshot.putString("NpcId", newNpcId);
+
+        /* La copia es otra persona: no hereda la amistad de los jugadores con el original. */
+        snapshot.remove(NpcSocialController.MEMORIES_TAG);
 
         /*
          * Un NPC fixed debe quedar anclado al lugar donde se pega la copia,

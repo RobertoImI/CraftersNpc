@@ -135,6 +135,16 @@ public final class NpcRegistry {
         return Optional.empty();
     }
 
+    /** Busca un NPC cargado por su ID de entidad en cualquier dimensión, para las pantallas de edición. */
+    public static Optional<CnpcEntity> findByEntityId(MinecraftServer server, int entityId) {
+        for (ServerLevel serverLevel : server.getAllLevels()) {
+            if (serverLevel.getEntity(entityId) instanceof CnpcEntity npc) {
+                return Optional.of(npc);
+            }
+        }
+        return Optional.empty();
+    }
+
     public static List<String> listNpcIds(MinecraftServer server) {
         List<String> ids = new ArrayList<>(NPC_BY_ID.size());
         for (Map.Entry<String, UUID> entry : NPC_BY_ID.entrySet()) {

@@ -3,6 +3,15 @@ package org.crafterscr.craftersnpc.gift;
 import net.minecraft.nbt.CompoundTag;
 
 public record NpcGiftReward(String item, int min, int max, int weight) {
+    public static final int MAX_COUNT = 999;
+    public static final int MAX_WEIGHT = 1000;
+
+    public NpcGiftReward {
+        min = Math.max(1, Math.min(MAX_COUNT, min));
+        max = Math.max(min, Math.min(MAX_COUNT, max));
+        weight = Math.max(1, Math.min(MAX_WEIGHT, weight));
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("Item", item);
@@ -13,9 +22,6 @@ public record NpcGiftReward(String item, int min, int max, int weight) {
     }
 
     public static NpcGiftReward load(CompoundTag tag) {
-        int min = Math.max(1, tag.getInt("Min"));
-        int max = Math.max(min, tag.getInt("Max"));
-        int weight = Math.max(1, tag.getInt("Weight"));
-        return new NpcGiftReward(tag.getString("Item"), min, max, weight);
+        return new NpcGiftReward(tag.getString("Item"), tag.getInt("Min"), tag.getInt("Max"), tag.getInt("Weight"));
     }
 }

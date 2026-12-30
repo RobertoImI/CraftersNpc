@@ -3,43 +3,37 @@ package org.crafterscr.craftersnpc.entity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
-/** Persistent relationship state between one NPC and one player. */
+/** Lo que un NPC recuerda de un jugador. Se guarda junto con el NPC. */
 public class NpcPlayerMemory {
+    private static final long NEVER = -1L;
+    private static final long HIT_COOLDOWN_TICKS = 10L;
+
     private final UUID playerUuid;
-    private String lastKnownName;
-    private boolean greeted;
     private final long firstSeenGameTime;
+    private String lastKnownName;
     private long lastInteractionGameTime;
     private int interactionCount;
-    private int lastDialoguePhraseIndex = -1;
-    private final Set<Integer> usedOnceDialogueIndexes = new HashSet<>();
-    private final Map<Integer, Long> dialogueCooldownUntil = new HashMap<>();
+
+    private int friendshipPoints;
+    private int claimedLevels;
+    private int giftCount;
+    private long lastGiftDay = NEVER;
+    private int giftsThatDay;
+    private String lastGiftItem = "";
+    private int sameGiftStreak;
+    private long lastTalkDay = NEVER;
+    private int hitCount;
+    /** No se guarda: solo evita contar dos veces el mismo golpe. */
+    private long lastHitGameTime = Long.MIN_VALUE;
 
     public NpcPlayerMemory(UUID playerUuid, String lastKnownName, long firstSeenGameTime) {
-        this(playerUuid, lastKnownName, false, firstSeenGameTime, firstSeenGameTime, 0);
-    }
-
-    private NpcPlayerMemory(
-            UUID playerUuid,
-            String lastKnownName,
-            boolean greeted,
-            long firstSeenGameTime,
-            long lastInteractionGameTime,
-            int interactionCount
-    ) {
         this.playerUuid = playerUuid;
         this.lastKnownName = lastKnownName == null ? "" : lastKnownName;
-        this.greeted = greeted;
         this.firstSeenGameTime = firstSeenGameTime;
-        this.lastInteractionGameTime = lastInteractionGameTime;
-        this.interactionCount = Math.max(0, interactionCount);
+        this.lastInteractionGameTime = firstSeenGameTime;
     }
 
     public UUID playerUuid() {
@@ -48,10 +42,6 @@ public class NpcPlayerMemory {
 
     public String lastKnownName() {
         return lastKnownName;
-    }
-
-    public boolean greeted() {
-        return greeted;
     }
 
     public long firstSeenGameTime() {
@@ -66,107 +56,95 @@ public class NpcPlayerMemory {
         return interactionCount;
     }
 
-    public int lastDialoguePhraseIndex() {
-        return lastDialoguePhraseIndex;
-    }
-
-    public boolean hasUsedDialogueEntry(int index) {
-        return usedOnceDialogueIndexes.contains(index) || dialogueCooldownUntil.containsKey(index);
-    }
-
-    public long ticksSinceDialogueEntryUsed(int index, long currentGameTime) {
-        Long cooldownUntil = dialogueCooldownUntil.get(index);
-        if (cooldownUntil == null) {
-            return usedOnceDialogueIndexes.contains(index) ? 0L : -1L;
-        }
-        return currentGameTime >= cooldownUntil ? Long.MAX_VALUE : 0L;
-    }
-
-    public boolean hasUsedOnceDialogueEntry(int index) {
-        return usedOnceDialogueIndexes.contains(index);
-    }
-
-    public boolean isDialogueOnCooldown(int index, long currentGameTime) {
-        Long cooldownUntil = dialogueCooldownUntil.get(index);
-        return cooldownUntil != null && cooldownUntil > currentGameTime;
-    }
-
-    public void markDialogueEntryUsed(int index, int cooldownTicks, long gameTime) {
-        if (index >= 0) {
-            lastDialoguePhraseIndex = index;
-            usedOnceDialogueIndexes.add(index);
-            if (cooldownTicks > 0) {
-                dialogueCooldownUntil.put(index, gameTime + cooldownTicks);
-            }
-        }
-    }
-
-    public void removeDialogueEntryIndex(int removedIndex) {
-        if (removedIndex < 0) {
-            return;
-        }
-
-        Set<Integer> adjustedUsedOnceDialogueIndexes = new HashSet<>();
-        for (int index : usedOnceDialogueIndexes) {
-            if (index < removedIndex) {
-                adjustedUsedOnceDialogueIndexes.add(index);
-            } else if (index > removedIndex) {
-                adjustedUsedOnceDialogueIndexes.add(index - 1);
-            }
-        }
-        usedOnceDialogueIndexes.clear();
-        usedOnceDialogueIndexes.addAll(adjustedUsedOnceDialogueIndexes);
-
-        Map<Integer, Long> adjustedDialogueCooldownUntil = new HashMap<>();
-        for (Map.Entry<Integer, Long> entry : dialogueCooldownUntil.entrySet()) {
-            int index = entry.getKey();
-            if (index < removedIndex) {
-                adjustedDialogueCooldownUntil.put(index, entry.getValue());
-            } else if (index > removedIndex) {
-                adjustedDialogueCooldownUntil.put(index - 1, entry.getValue());
-            }
-        }
-        dialogueCooldownUntil.clear();
-        dialogueCooldownUntil.putAll(adjustedDialogueCooldownUntil);
-
-        if (lastDialoguePhraseIndex == removedIndex) {
-            lastDialoguePhraseIndex = -1;
-        } else if (lastDialoguePhraseIndex > removedIndex) {
-            lastDialoguePhraseIndex--;
-        }
-    }
-
     public void recordInteraction(String playerName, long gameTime) {
-        greeted = true;
         lastKnownName = playerName == null ? "" : playerName;
         lastInteractionGameTime = gameTime;
         interactionCount++;
+    }
+
+    public int friendshipPoints() {
+        return friendshipPoints;
+    }
+
+    public void setFriendshipPoints(int points, int max) {
+        friendshipPoints = Math.max(0, Math.min(max, points));
+    }
+
+    /** Suma o resta puntos y devuelve el cambio real tras aplicar los límites. */
+    public int changeFriendship(int delta, int max) {
+        int before = friendshipPoints;
+        /* Si el máximo se redujo después, no se quitan puntos por sorpresa al sumar. */
+        setFriendshipPoints(before + delta, Math.max(max, delta >= 0 ? before : 0));
+        return friendshipPoints - before;
+    }
+
+    public int giftCount() {
+        return giftCount;
+    }
+
+    public int giftsOn(long day) {
+        return lastGiftDay == day ? giftsThatDay : 0;
+    }
+
+    /** Veces seguidas que ya regaló este mismo ítem. */
+    public int timesRepeated(String itemId) {
+        return lastGiftItem.equals(itemId) ? sameGiftStreak : 0;
+    }
+
+    public void recordGift(long day, String itemId) {
+        giftsThatDay = giftsOn(day) + 1;
+        lastGiftDay = day;
+        sameGiftStreak = timesRepeated(itemId) + 1;
+        lastGiftItem = itemId;
+        giftCount++;
+    }
+
+    public boolean talkedOn(long day) {
+        return lastTalkDay == day;
+    }
+
+    public void recordTalk(long day) {
+        lastTalkDay = day;
+    }
+
+    public int hitCount() {
+        return hitCount;
+    }
+
+    /** Devuelve false si el golpe llega demasiado pronto y no debe contar. */
+    public boolean registerHit(long gameTime) {
+        if (lastHitGameTime != Long.MIN_VALUE && gameTime - lastHitGameTime < HIT_COOLDOWN_TICKS) {
+            return false;
+        }
+        lastHitGameTime = gameTime;
+        hitCount++;
+        return true;
+    }
+
+    public boolean hasClaimed(int level) {
+        return (claimedLevels & (1 << level)) != 0;
+    }
+
+    public void markClaimed(int level) {
+        claimedLevels |= 1 << level;
     }
 
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("PlayerUuid", playerUuid);
         tag.putString("LastKnownName", lastKnownName);
-        tag.putBoolean("Greeted", greeted);
         tag.putLong("FirstSeenGameTime", firstSeenGameTime);
         tag.putLong("LastInteractionGameTime", lastInteractionGameTime);
         tag.putInt("InteractionCount", interactionCount);
-        tag.putInt("LastDialoguePhraseIndex", lastDialoguePhraseIndex);
-        net.minecraft.nbt.ListTag usedOnceTag = new net.minecraft.nbt.ListTag();
-        for (int index : usedOnceDialogueIndexes) {
-            CompoundTag usedTag = new CompoundTag();
-            usedTag.putInt("Index", index);
-            usedOnceTag.add(usedTag);
-        }
-        tag.put("UsedOnceDialogueIndexes", usedOnceTag);
-        net.minecraft.nbt.ListTag cooldownTag = new net.minecraft.nbt.ListTag();
-        for (Map.Entry<Integer, Long> entry : dialogueCooldownUntil.entrySet()) {
-            CompoundTag cooldownEntryTag = new CompoundTag();
-            cooldownEntryTag.putInt("Index", entry.getKey());
-            cooldownEntryTag.putLong("Until", entry.getValue());
-            cooldownTag.add(cooldownEntryTag);
-        }
-        tag.put("DialogueCooldownUntil", cooldownTag);
+        tag.putInt("Friendship", friendshipPoints);
+        tag.putInt("ClaimedLevels", claimedLevels);
+        tag.putInt("GiftCount", giftCount);
+        tag.putLong("LastGiftDay", lastGiftDay);
+        tag.putInt("GiftsThatDay", giftsThatDay);
+        tag.putString("LastGiftItem", lastGiftItem);
+        tag.putInt("SameGiftStreak", sameGiftStreak);
+        tag.putLong("LastTalkDay", lastTalkDay);
+        tag.putInt("HitCount", hitCount);
         return tag;
     }
 
@@ -174,45 +152,18 @@ public class NpcPlayerMemory {
         if (!tag.hasUUID("PlayerUuid")) {
             return Optional.empty();
         }
-        UUID playerUuid = tag.getUUID("PlayerUuid");
-        String lastKnownName = tag.contains("LastKnownName", Tag.TAG_STRING) ? tag.getString("LastKnownName") : "";
-        boolean greeted = tag.getBoolean("Greeted");
-        long firstSeenGameTime = tag.getLong("FirstSeenGameTime");
-        long lastInteractionGameTime = tag.getLong("LastInteractionGameTime");
-        int interactionCount = tag.getInt("InteractionCount");
-        NpcPlayerMemory memory = new NpcPlayerMemory(
-                playerUuid,
-                lastKnownName,
-                greeted,
-                firstSeenGameTime,
-                lastInteractionGameTime,
-                interactionCount
-        );
-        memory.lastDialoguePhraseIndex = tag.contains("LastDialoguePhraseIndex", Tag.TAG_INT) ? tag.getInt("LastDialoguePhraseIndex") : -1;
-        net.minecraft.nbt.ListTag usedOnceTag = tag.getList("UsedOnceDialogueIndexes", Tag.TAG_COMPOUND);
-        for (Tag value : usedOnceTag) {
-            CompoundTag usedTag = (CompoundTag) value;
-            int index = usedTag.getInt("Index");
-            if (index >= 0) {
-                memory.usedOnceDialogueIndexes.add(index);
-            }
-        }
-        net.minecraft.nbt.ListTag cooldownTag = tag.getList("DialogueCooldownUntil", Tag.TAG_COMPOUND);
-        for (Tag value : cooldownTag) {
-            CompoundTag cooldownEntryTag = (CompoundTag) value;
-            int index = cooldownEntryTag.getInt("Index");
-            if (index >= 0) {
-                memory.dialogueCooldownUntil.put(index, cooldownEntryTag.getLong("Until"));
-            }
-        }
-        net.minecraft.nbt.ListTag legacyUsedDialogueTag = tag.getList("UsedDialogueEntries", Tag.TAG_COMPOUND);
-        for (Tag value : legacyUsedDialogueTag) {
-            CompoundTag usedTag = (CompoundTag) value;
-            int index = usedTag.getInt("Index");
-            if (index >= 0) {
-                memory.usedOnceDialogueIndexes.add(index);
-            }
-        }
+        NpcPlayerMemory memory = new NpcPlayerMemory(tag.getUUID("PlayerUuid"), tag.getString("LastKnownName"), tag.getLong("FirstSeenGameTime"));
+        memory.lastInteractionGameTime = tag.getLong("LastInteractionGameTime");
+        memory.interactionCount = Math.max(0, tag.getInt("InteractionCount"));
+        memory.friendshipPoints = Math.max(0, tag.getInt("Friendship"));
+        memory.claimedLevels = tag.getInt("ClaimedLevels");
+        memory.giftCount = Math.max(0, tag.getInt("GiftCount"));
+        memory.lastGiftDay = tag.contains("LastGiftDay", Tag.TAG_LONG) ? tag.getLong("LastGiftDay") : NEVER;
+        memory.giftsThatDay = Math.max(0, tag.getInt("GiftsThatDay"));
+        memory.lastGiftItem = tag.getString("LastGiftItem");
+        memory.sameGiftStreak = Math.max(0, tag.getInt("SameGiftStreak"));
+        memory.lastTalkDay = tag.contains("LastTalkDay", Tag.TAG_LONG) ? tag.getLong("LastTalkDay") : NEVER;
+        memory.hitCount = Math.max(0, tag.getInt("HitCount"));
         return Optional.of(memory);
     }
 }

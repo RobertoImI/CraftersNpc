@@ -13,7 +13,19 @@ final class NpcUiTheme {
     static final int TEXT = 0xFFF2F4F8;
     static final int MUTED = 0xFFB8C0CC;
 
+    static final int LOVED = 0xFFFF7FA5;
+    static final int LIKED = 0xFF7BD88F;
+    static final int DISLIKED = 0xFFE07A5F;
+    static final int SLOT = 0xFF12151C;
+    static final int WARNING = 0xFFFFC857;
+
     private NpcUiTheme() { }
+
+    /** Casilla de 18x18 para un ítem. */
+    static void slot(GuiGraphics graphics, int x, int y, int borderColor) {
+        graphics.fill(x, y, x + 18, y + 18, borderColor);
+        graphics.fill(x + 1, y + 1, x + 17, y + 17, SLOT);
+    }
 
     static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
         graphics.fill(x, y, x + width, y + height, PANEL);
