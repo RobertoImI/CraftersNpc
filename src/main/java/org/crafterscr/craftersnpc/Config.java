@@ -1,58 +1,65 @@
 package org.crafterscr.craftersnpc;
 
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-@EventBusSubscriber(modid = CraftersNpc.MODID)
-public class Config {
+/**
+ * Configuración general (config/craftersnpc-common.toml).
+ *
+ * <p>Los valores por defecto conservan el comportamiento que tenía el mod
+ * antes de que este archivo se registrara. Un límite en 0 significa "sin límite".</p>
+ */
+public final class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    private static final ModConfigSpec.DoubleValue MAX_DIALOGUE_DISTANCE = BUILDER
-        .comment("Maximum distance, in blocks, from which a player can start or continue dialogue with an NPC.")
-        .defineInRange("maxDialogueDistance", 8.0D, 1.0D, 64.0D);
-
-    private static final ModConfigSpec.IntValue BASE_DIALOGUE_DURATION_TICKS = BUILDER
-        .comment("Base duration, in ticks, used for dialogue lines without a custom duration.")
-        .defineInRange("baseDialogueDurationTicks", 100, 20, 20 * 60 * 10);
-
     private static final ModConfigSpec.BooleanValue DEFAULT_DAMAGE_ALLOWED = BUILDER
-        .comment("Whether NPCs can receive damage by default before per-NPC settings are applied.")
-        .define("defaultDamageAllowed", false);
+        .comment("Si los NPCs reciben daño en mundos donde nunca se usó '/cnpc npc damage on|off'.",
+                "Ese comando siempre tiene prioridad sobre este valor.")
+        .define("defaultDamageAllowed", true);
 
     private static final ModConfigSpec.IntValue MAX_NPCS_PER_WORLD = BUILDER
-        .comment("Maximum number of Crafters NPCs allowed in a single world.")
-        .defineInRange("maxNpcsPerWorld", 256, 1, 10_000);
+        .comment("Máximo de NPCs en todo el mundo, sumando dimensiones. 0 = sin límite.",
+                "Solo impide crear, copiar o importar NPCs nuevos; nunca elimina los existentes.")
+        .defineInRange("maxNpcsPerWorld", 0, 0, 10_000);
 
     private static final ModConfigSpec.IntValue MAX_NPCS_PER_CHUNK = BUILDER
-        .comment("Maximum number of Crafters NPCs allowed in a single chunk.")
-        .defineInRange("maxNpcsPerChunk", 16, 1, 256);
+        .comment("Máximo de NPCs por chunk al crear, copiar o importar. 0 = sin límite.")
+        .defineInRange("maxNpcsPerChunk", 0, 0, 256);
 
     private static final ModConfigSpec.IntValue MAX_ROUTES_PER_WORLD = BUILDER
-        .comment("Maximum number of named NPC routes stored per world.")
-        .defineInRange("maxRoutesPerWorld", 128, 1, 10_000);
+        .comment("Máximo de rutas guardadas por mundo. 0 = sin límite. Editar una ruta existente siempre se permite.")
+        .defineInRange("maxRoutesPerWorld", 0, 0, 10_000);
 
     private static final ModConfigSpec.IntValue MAX_ROUTE_POINTS = BUILDER
-        .comment("Maximum number of points allowed in a single NPC route.")
-        .defineInRange("maxRoutePoints", 64, 1, 1_024);
+        .comment("Máximo de puntos por ruta. 0 = sin límite.")
+        .defineInRange("maxRoutePoints", 0, 0, 1_024);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 
-    public static double maxDialogueDistance;
-    public static int baseDialogueDurationTicks;
-    public static boolean defaultDamageAllowed;
-    public static int maxNpcsPerWorld;
-    public static int maxNpcsPerChunk;
-    public static int maxRoutesPerWorld;
-    public static int maxRoutePoints;
-    @SubscribeEvent
-    static void onLoad(final ModConfigEvent event) {
-        maxDialogueDistance = MAX_DIALOGUE_DISTANCE.get();
-        baseDialogueDurationTicks = BASE_DIALOGUE_DURATION_TICKS.get();
-        defaultDamageAllowed = DEFAULT_DAMAGE_ALLOWED.get();
-        maxNpcsPerWorld = MAX_NPCS_PER_WORLD.get();
-        maxNpcsPerChunk = MAX_NPCS_PER_CHUNK.get();
-        maxRoutesPerWorld = MAX_ROUTES_PER_WORLD.get();
-        maxRoutePoints = MAX_ROUTE_POINTS.get();    }
+    private Config() {
+    }
+
+    public static boolean defaultDamageAllowed() {
+        return DEFAULT_DAMAGE_ALLOWED.get();
+    }
+
+    public static int maxNpcsPerWorld() {
+        return MAX_NPCS_PER_WORLD.get();
+    }
+
+    public static int maxNpcsPerChunk() {
+        return MAX_NPCS_PER_CHUNK.get();
+    }
+
+    public static int maxRoutesPerWorld() {
+        return MAX_ROUTES_PER_WORLD.get();
+    }
+
+    public static int maxRoutePoints() {
+        return MAX_ROUTE_POINTS.get();
+    }
+
+    /** Indica si una cantidad supera un límite, teniendo en cuenta que 0 lo desactiva. */
+    public static boolean exceeds(int amount, int limit) {
+        return limit > 0 && amount > limit;
+    }
 }

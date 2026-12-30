@@ -54,6 +54,7 @@ public class NpcEditorScreen extends Screen {
         this.skinOptions = optionsWithCurrent(this.skinId, skinIds, false);
         this.routeOptions = optionsWithCurrent(this.routeId, routeIds, true);
         this.npcId = new EditBox(Minecraft.getInstance().font, 0, 0, 120, 20, Component.literal("Id"));
+        this.npcId.setMaxLength(64);
         this.npcId.setValue(npcId);
         this.npcName = new EditBox(Minecraft.getInstance().font, 0, 0, 120, 20, Component.literal("Nombre"));
         this.npcName.setMaxLength(CnpcEntity.MAX_DISPLAY_NAME_LENGTH);

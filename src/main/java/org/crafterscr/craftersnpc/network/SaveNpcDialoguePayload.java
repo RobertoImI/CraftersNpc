@@ -6,9 +6,11 @@ import org.crafterscr.craftersnpc.dialogue.DialogueEntry;
 import org.crafterscr.craftersnpc.entity.CnpcEntity;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -77,14 +79,37 @@ public record SaveNpcDialoguePayload(int entityId, String bankId, List<DialogueE
         if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
-        context.enqueueWork(() -> {
-            Entity entity = player.serverLevel().getEntity(payload.entityId());
-            if (entity instanceof CnpcEntity npc && player.distanceToSqr(npc) <= 64.0D) {
-                npc.setDialogueBankId(payload.bankId());
-                npc.replaceDialogueEntries(payload.entries());
-                DialogueBankStorage storage = DialogueBankStorage.get(player.serverLevel());
-                payload.bankEntries().forEach(storage::saveBank);
+        context.enqueueWork(() -> apply(payload, player));
+    }
+
+    private static void apply(SaveNpcDialoguePayload payload, ServerPlayer player) {
+        if (!player.hasPermissions(2)) {
+            return;
+        }
+        CnpcEntity npc = findNpc(player, payload.entityId());
+        if (npc == null) {
+            player.sendSystemMessage(Component.literal("No se guardaron los diálogos: el NPC ya no está cargado."));
+            return;
+        }
+        List<DialogueEntry> entries = payload.entries().stream().filter(entry -> !entry.text().isEmpty()).toList();
+        if (!npc.replaceDialogueEntries(entries)) {
+            player.sendSystemMessage(Component.literal("No se guardaron los diálogos: hay frases inválidas."));
+            return;
+        }
+        npc.setDialogueBankId(payload.bankId());
+        DialogueBankStorage storage = DialogueBankStorage.get(player.serverLevel());
+        payload.bankEntries().forEach(storage::saveBank);
+        player.sendSystemMessage(Component.literal("Diálogos guardados para " + npc.getNpcId() + "."));
+    }
+
+    /** La pantalla se abre por ID a cualquier distancia, así que se busca en todas las dimensiones. */
+    private static CnpcEntity findNpc(ServerPlayer player, int entityId) {
+        for (ServerLevel level : player.getServer().getAllLevels()) {
+            Entity entity = level.getEntity(entityId);
+            if (entity instanceof CnpcEntity npc) {
+                return npc;
             }
-        });
+        }
+        return null;
     }
 }

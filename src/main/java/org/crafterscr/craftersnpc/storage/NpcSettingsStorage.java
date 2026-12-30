@@ -1,5 +1,7 @@
 package org.crafterscr.craftersnpc.storage;
 
+import org.crafterscr.craftersnpc.Config;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -8,7 +10,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 public class NpcSettingsStorage extends SavedData {
     private static final String DATA_NAME = "craftersnpc_settings";
 
-    private boolean npcDamageEnabled = true;
+    private boolean npcDamageEnabled = Config.defaultDamageAllowed();
 
     public static NpcSettingsStorage get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(NpcSettingsStorage::new, NpcSettingsStorage::load), DATA_NAME);

@@ -21,6 +21,7 @@ import java.util.Locale;
 public class NpcGiftEditorScreen extends Screen {
     private static final int PANEL_WIDTH = 420;
     private static final int PANEL_HEIGHT = 286;
+    private static final int MAX_TEXT_LENGTH = 2048;
     private enum Page { ITEMS, REWARDS, MESSAGES }
 
     private final OpenNpcGiftEditorPayload initial;
@@ -111,7 +112,7 @@ public class NpcGiftEditorScreen extends Screen {
         box.setY(y);
         box.setWidth(width);
         if (existing == null) {
-            box.setMaxLength(2048);
+            box.setMaxLength(MAX_TEXT_LENGTH);
             box.setValue(value);
         }
         addRenderableWidget(box);
@@ -119,11 +120,21 @@ public class NpcGiftEditorScreen extends Screen {
     }
 
     private void save() {
-        PacketDistributor.sendToServer(new SaveNpcGiftEditorPayload(initial.entityId(), enabled.selected(), splitCsv(value(favoriteItems)), splitCsv(value(likedItems)), parseRewards(value(rewards)), parseDouble(value(rewardChance), initial.rewardChance()), parseInt(value(cooldownSeconds), initial.cooldownSeconds()), selected(consumeFavorite, initial.consumeFavorite()), selected(consumeLiked, initial.consumeLiked()), splitMessages(value(favoriteMessages)), splitMessages(value(likedMessages)), splitMessages(value(unknownMessages)), splitMessages(value(cooldownMessages)), splitMessages(value(rewardMessages)), splitMessages(value(noRewardMessages))));
+        PacketDistributor.sendToServer(new SaveNpcGiftEditorPayload(initial.entityId(), enabled.selected(), splitCsv(value(favoriteItems)), splitCsv(value(likedItems)), rewards == null ? initial.rewards() : parseRewards(value(rewards)), parseDouble(value(rewardChance), initial.rewardChance()), parseInt(value(cooldownSeconds), initial.cooldownSeconds()), selected(consumeFavorite, initial.consumeFavorite()), selected(consumeLiked, initial.consumeLiked()), messagesOr(favoriteMessages, initial.favoriteMessages()), messagesOr(likedMessages, initial.likedMessages()), messagesOr(unknownMessages, initial.unknownMessages()), messagesOr(cooldownMessages, initial.cooldownMessages()), messagesOr(rewardMessages, initial.rewardMessages()), messagesOr(noRewardMessages, initial.noRewardMessages())));
         onClose();
     }
 
     private boolean selected(Checkbox checkbox, boolean fallback) { return checkbox == null ? fallback : checkbox.selected(); }
+    /**
+     * Las pestañas crean sus campos al abrirse. Si no se abrió, o si el texto no
+     * cambió, se envía la lista original para no borrarla ni partir frases con comas.
+     */
+    private List<String> messagesOr(EditBox box, List<String> original) {
+        if (box == null) return original;
+        String joined = joinMessages(original);
+        String shown = joined.length() > MAX_TEXT_LENGTH ? joined.substring(0, MAX_TEXT_LENGTH) : joined;
+        return box.getValue().equals(shown) ? original : splitMessages(box.getValue());
+    }
     private String value(EditBox box) { return box == null ? "" : box.getValue(); }
     private String join(List<String> values) { return String.join(", ", values); }
     private String joinMessages(List<String> values) { return String.join(", ", values); }

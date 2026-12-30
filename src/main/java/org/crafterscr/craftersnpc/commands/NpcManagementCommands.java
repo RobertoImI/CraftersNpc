@@ -77,6 +77,13 @@ final class NpcManagementCommands {
                         .executes(ctx -> removeNpc(ctx, StringArgumentType.getString(ctx, "npcId"))));
     }
 
+    static LiteralArgumentBuilder<CommandSourceStack> registerFreeId() {
+        return Commands.literal("freeid")
+                .then(Commands.argument("npcId", StringArgumentType.word())
+                        .suggests(CnpcCommandSuggestions::suggestUnloadedNpcIds)
+                        .executes(ctx -> freeNpcId(ctx, StringArgumentType.getString(ctx, "npcId"))));
+    }
+
     static LiteralArgumentBuilder<CommandSourceStack> registerList() {
         return Commands.literal("list").executes(NpcManagementCommands::listNpcs);
     }
@@ -114,8 +121,7 @@ final class NpcManagementCommands {
     static int createNpc(CommandContext<CommandSourceStack> context, boolean slimModel) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         String npcId = StringArgumentType.getString(context, "npcId").toLowerCase(Locale.ROOT);
-        if (NpcRegistry.findById(player.getServer(), npcId).isPresent()) {
-            context.getSource().sendFailure(Component.literal("Ya existe un NPC con ID: " + npcId));
+        if (!CnpcCommandUtils.canAddNpc(context.getSource(), player, npcId)) {
             return 0;
         }
         CnpcEntity.spawn(player.serverLevel(), player.position(), npcId, slimModel);
@@ -185,6 +191,21 @@ final class NpcManagementCommands {
         return 1;
     }
 
+    /** Libera un ID que quedó reservado por un NPC que ya no existe, por ejemplo si se borró su región. */
+    static int freeNpcId(CommandContext<CommandSourceStack> context, String npcId) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        if (NpcRegistry.findById(player.getServer(), npcId).isPresent()) {
+            context.getSource().sendFailure(Component.literal("Ese NPC está cargado. Para eliminarlo usa /cnpc npc remove " + npcId));
+            return 0;
+        }
+        if (!NpcIdStorage.get(player.getServer()).forceRelease(npcId)) {
+            context.getSource().sendFailure(Component.literal("Ese ID no está reservado: " + npcId));
+            return 0;
+        }
+        context.getSource().sendSuccess(() -> Component.literal("ID liberado: " + npcId), true);
+        return 1;
+    }
+
     static int listNpcs(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         List<String> npcIds = NpcRegistry.listNpcIds(player.getServer());
@@ -221,12 +242,17 @@ final class NpcManagementCommands {
             String normalizedPresetName = NpcPresetStorage.normalizePresetName(presetName);
             com.google.gson.JsonObject preset = NpcPresetStorage.load(player.getServer(), normalizedPresetName);
             String npcId = NpcPresetStorage.normalizeId(preset.get("npcId").getAsString(), "El npcId");
-            if (NpcRegistry.findById(player.getServer(), npcId).isPresent()) {
-                context.getSource().sendFailure(Component.literal("Ya existe un NPC con ID: " + npcId));
+            if (!CnpcCommandUtils.canAddNpc(context.getSource(), player, npcId)) {
                 return 0;
             }
+            NpcPresetStorage.checkRouteLimits(player.serverLevel(), preset);
             CnpcEntity npc = CnpcEntity.spawn(player.serverLevel(), player.position(), npcId, preset.get("slimModel").getAsBoolean());
-            NpcPresetStorage.apply(player.serverLevel(), npc, preset);
+            try {
+                NpcPresetStorage.apply(player.serverLevel(), npc, preset);
+            } catch (RuntimeException exception) {
+                npc.discard();
+                throw exception;
+            }
             context.getSource().sendSuccess(() -> Component.literal("Preset importado como NPC: " + npcId), true);
             return 1;
         } catch (IllegalArgumentException ex) {

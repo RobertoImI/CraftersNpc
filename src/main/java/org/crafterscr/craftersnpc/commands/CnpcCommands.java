@@ -33,6 +33,7 @@ public final class CnpcCommands {
                 .then(NpcManagementCommands.registerImport())
                 .then(NpcManagementCommands.registerRemove())
                 .then(NpcManagementCommands.registerList())
+                .then(NpcManagementCommands.registerFreeId())
                 .then(NpcSettingsCommands.registerDamage()))
             .then(NpcRouteCommands.registerRouteCommands())
             .then(NpcRouteCommands.registerWandCommands()));

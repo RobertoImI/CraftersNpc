@@ -4,7 +4,6 @@ import org.crafterscr.craftersnpc.CraftersNpc;
 import org.crafterscr.craftersnpc.entity.CnpcEntity;
 import org.crafterscr.craftersnpc.entity.NpcRegistry;
 import org.crafterscr.craftersnpc.route.RouteStorage;
-import org.crafterscr.craftersnpc.storage.NpcSettingsStorage;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -63,12 +62,18 @@ public record SaveNpcEditorPayload(int entityId, String npcId, String npcName, S
             return;
         }
 
-        String newNpcId = sanitizeId(payload.npcId());
+        /*
+         * Si el ID no cambió se conserva tal cual. En uno nuevo se quita '/',
+         * porque los comandos no aceptan ese carácter en un npcId.
+         */
+        String newNpcId = payload.npcId().strip().equalsIgnoreCase(npc.getNpcId())
+                ? npc.getNpcId()
+                : sanitizeId(payload.npcId()).replace("/", "");
         if (newNpcId.isBlank()) {
             player.sendSystemMessage(Component.literal("El ID del NPC no puede estar vacío."));
             return;
         }
-        if (NpcRegistry.findById(player.getServer(), newNpcId).filter(existing -> existing.getId() != npc.getId()).isPresent()) {
+        if (!newNpcId.equals(npc.getNpcId()) && NpcRegistry.isIdTaken(player.getServer(), newNpcId, npc.getUUID())) {
             player.sendSystemMessage(Component.literal("Ya existe un NPC con ID: " + newNpcId));
             return;
         }
@@ -89,11 +94,29 @@ public record SaveNpcEditorPayload(int entityId, String npcId, String npcName, S
         npc.setSlimModel(payload.slimModel());
         npc.setWalkSpeed(Double.isFinite(payload.speed()) ? Mth.clamp(payload.speed(), 0.05D, 1.0D) : CnpcEntity.DEFAULT_WALK_SPEED);
         npc.setTemperament(CnpcEntity.Temperament.fromId(payload.temperament()));
-        npc.setAssignedRouteId(routeId);
-        npc.setRouteEnabled(!routeId.isBlank());
-        npc.setNightModeOnly(payload.nightMode());
-        NpcSettingsStorage.get(level).setNpcDamageEnabled(payload.damageEnabled());
+        applyRoute(npc, routeId);
+        if (payload.nightMode() != npc.isNightModeOnly()) {
+            npc.setNightModeOnly(payload.nightMode());
+        }
+        /*
+         * damageEnabled no se aplica: la pantalla no permite editarlo y es un
+         * ajuste global, así que guardar un NPC podía revertir '/cnpc npc damage'.
+         */
         player.sendSystemMessage(Component.literal("NPC actualizado desde la GUI: " + npc.getNpcId()));
+    }
+
+    /**
+     * Guardar otros datos no debe reiniciar la ruta, y quitar la ruta manual
+     * no debe apagar a un NPC que se mueve por horario.
+     */
+    private static void applyRoute(CnpcEntity npc, String routeId) {
+        boolean shouldMove = !routeId.isBlank() || !npc.getSchedule().isEmpty();
+        if (!routeId.equals(npc.getAssignedRouteId())) {
+            npc.setAssignedRouteId(routeId);
+            npc.setRouteEnabled(shouldMove);
+        } else if (shouldMove && !npc.isRouteEnabledForPreset()) {
+            npc.setRouteEnabled(true);
+        }
     }
 
     private static String sanitizeId(String value) {

@@ -26,6 +26,7 @@ public class NpcDialogueEditorScreen extends Screen {
     private final List<DialogueEntry> entries;
     private final List<String> bankIds;
     private final Map<String, List<DialogueEntry>> bankEntries;
+    private final Map<String, List<DialogueEntry>> initialBankEntries;
     private int selectedIndex;
     private int scroll;
     private boolean editingBank;
@@ -42,6 +43,8 @@ public class NpcDialogueEditorScreen extends Screen {
         this.bankIds = List.copyOf(bankIds);
         this.bankEntries = new HashMap<>();
         bankEntries.forEach((id, bankPhrases) -> this.bankEntries.put(id, new ArrayList<>(bankPhrases)));
+        this.initialBankEntries = new HashMap<>();
+        bankEntries.forEach((id, bankPhrases) -> this.initialBankEntries.put(id, List.copyOf(bankPhrases)));
         this.bankValue = bankId;
     }
 
@@ -107,12 +110,21 @@ public class NpcDialogueEditorScreen extends Screen {
     }
 
     private DialogueEntry editorEntry() { return new DialogueEntry(text.getValue()); }
-    private void applyEditor() { List<DialogueEntry> active = activeEntries(); if (!active.isEmpty()) active.set(selectedIndex, editorEntry()); }
+    private void applyEditor() { List<DialogueEntry> active = activeEntries(); if (!active.isEmpty() && !DialogueEntry.normalizeText(text.getValue()).isEmpty()) active.set(selectedIndex, editorEntry()); }
     private void addEntry() { List<DialogueEntry> active = activeEntries(); if (active.size() < activeLimit() && !DialogueEntry.normalizeText(text.getValue()).isEmpty()) { active.add(editorEntry()); selectedIndex = active.size() - 1; loadSelected(); } }
     private int activeLimit() { return editingBank ? DialogueBankStorage.MAX_BANK_PHRASES : CnpcEntity.MAX_DIALOGUE_PHRASES; }
     private void deleteEntry() { List<DialogueEntry> active = activeEntries(); if (!active.isEmpty()) { active.remove(selectedIndex); selectedIndex = Math.max(0, selectedIndex - 1); loadSelected(); } }
     private void moveSelected(int delta) { List<DialogueEntry> active = activeEntries(); int to = selectedIndex + delta; if (to >= 0 && to < active.size()) { active.add(to, active.remove(selectedIndex)); selectedIndex = to; } }
-    private void save() { applyEditor(); PacketDistributor.sendToServer(new SaveNpcDialoguePayload(entityId, bankValue, entries, bankEntries)); onClose(); }
+    private void save() { applyEditor(); PacketDistributor.sendToServer(new SaveNpcDialoguePayload(entityId, bankValue, entries, changedBanks())); onClose(); }
+
+    /** Solo envía los bancos editados aquí, para no pisar cambios hechos mientras la pantalla estaba abierta. */
+    private Map<String, List<DialogueEntry>> changedBanks() {
+        Map<String, List<DialogueEntry>> changed = new HashMap<>();
+        bankEntries.forEach((id, phrases) -> {
+            if (!phrases.equals(initialBankEntries.getOrDefault(id, List.of()))) changed.put(id, phrases);
+        });
+        return changed;
+    }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {

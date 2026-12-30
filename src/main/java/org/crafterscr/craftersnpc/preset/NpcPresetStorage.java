@@ -1,5 +1,6 @@
 package org.crafterscr.craftersnpc.preset;
 
+import org.crafterscr.craftersnpc.Config;
 import org.crafterscr.craftersnpc.dialogue.DialogueEntry;
 import org.crafterscr.craftersnpc.entity.CnpcEntity;
 import org.crafterscr.craftersnpc.entity.NpcScheduleEntry;
@@ -122,6 +123,26 @@ public final class NpcPresetStorage {
                 readDialogues(root.getAsJsonArray("dialogues")), readRoute(root.getAsJsonArray("route"), MAX_ROUTE_POINTS),
                 readSchedule(root.getAsJsonArray("schedule")), readRoute(root.getAsJsonArray("nightRefuges"), MAX_NIGHT_REFUGES),
                 root.has("social") && root.get("social").isJsonObject() ? root.getAsJsonObject("social") : new JsonObject());
+    }
+
+    /** Comprueba los límites de rutas antes de crear nada en el mundo. */
+    public static void checkRouteLimits(ServerLevel level, JsonObject root) {
+        if (!root.has("assignedRoutes") || !root.get("assignedRoutes").isJsonObject()) {
+            return;
+        }
+        RouteStorage storage = RouteStorage.get(level);
+        int newRoutes = 0;
+        for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("assignedRoutes").entrySet()) {
+            if (Config.exceeds(entry.getValue().getAsJsonArray().size(), Config.maxRoutePoints())) {
+                throw new IllegalArgumentException("La ruta " + entry.getKey() + " supera el máximo de " + Config.maxRoutePoints() + " puntos (maxRoutePoints).");
+            }
+            if (!storage.hasRoute(entry.getKey())) {
+                newRoutes++;
+            }
+        }
+        if (newRoutes > 0 && Config.exceeds(storage.routeIds().size() + newRoutes, Config.maxRoutesPerWorld())) {
+            throw new IllegalArgumentException("Se superaría el máximo de " + Config.maxRoutesPerWorld() + " rutas por mundo (maxRoutesPerWorld).");
+        }
     }
 
     public static void validate(JsonObject root) {

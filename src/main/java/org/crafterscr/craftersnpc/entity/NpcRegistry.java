@@ -1,5 +1,8 @@
 package org.crafterscr.craftersnpc.entity;
 
+import org.crafterscr.craftersnpc.CraftersNpc;
+import org.crafterscr.craftersnpc.storage.NpcIdStorage;
+
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -35,6 +38,8 @@ public final class NpcRegistry {
         if (previousUuid != null && !previousUuid.equals(uuid)) {
             ID_BY_NPC.remove(previousUuid, normalizedId);
         }
+
+        claimPersistentId(npc, normalizedId);
     }
 
     public static void updateNpcId(CnpcEntity npc, String previousNpcId, String newNpcId) {
@@ -53,6 +58,51 @@ public final class NpcRegistry {
             if (previousUuid != null && !previousUuid.equals(uuid)) {
                 ID_BY_NPC.remove(previousUuid, normalizedNew);
             }
+        }
+
+        /*
+         * El índice persistente solo cambia para NPCs que ya están en el mundo.
+         * Durante la carga o creación lo registra track(), así una entidad que
+         * nunca llega a añadirse no deja su ID reservado.
+         */
+        if (npc.isAddedToLevel() && !normalize(previousNpcId).equals(normalize(newNpcId))) {
+            releasePersistentId(npc, previousNpcId);
+            if (newNpcId != null && !newNpcId.isBlank()) {
+                claimPersistentId(npc, newNpcId);
+            }
+        }
+    }
+
+    /** Libera el ID cuando el NPC se elimina de verdad, no cuando se descarga su chunk. */
+    public static void releaseOnDestroy(CnpcEntity npc) {
+        releasePersistentId(npc, npc.getNpcId());
+    }
+
+    /**
+     * Indica si otro NPC usa el ID, aunque esté en un chunk descargado.
+     *
+     * @param self NPC que se ignora en la comprobación, o null
+     */
+    public static boolean isIdTaken(MinecraftServer server, String npcId, UUID self) {
+        Optional<CnpcEntity> loaded = findById(server, npcId);
+        if (loaded.isPresent() && !loaded.get().getUUID().equals(self)) {
+            return true;
+        }
+        UUID owner = NpcIdStorage.get(server).ownerOf(npcId);
+        return owner != null && !owner.equals(self);
+    }
+
+    private static void claimPersistentId(CnpcEntity npc, String npcId) {
+        if (npc.level() instanceof ServerLevel serverLevel
+                && !NpcIdStorage.get(serverLevel.getServer()).claim(npcId, npc.getUUID())) {
+            CraftersNpc.LOGGER.warn("El ID de NPC '{}' está repetido: también lo usa la entidad {} en {}. Cambia uno de los dos con /cnpc edit.",
+                    npcId, npc.getUUID(), npc.blockPosition());
+        }
+    }
+
+    private static void releasePersistentId(CnpcEntity npc, String npcId) {
+        if (npcId != null && !npcId.isBlank() && npc.level() instanceof ServerLevel serverLevel) {
+            NpcIdStorage.get(serverLevel.getServer()).release(npcId, npc.getUUID());
         }
     }
 

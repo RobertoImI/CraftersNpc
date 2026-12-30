@@ -112,6 +112,12 @@ final class CnpcCommandSuggestions {
         return builder.buildFuture();
     }
 
+    static CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestUnloadedNpcIds(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+        List<String> ids = new ArrayList<>(NpcIdStorage.get(context.getSource().getServer()).ids());
+        ids.removeAll(NpcRegistry.listNpcIds(context.getSource().getServer()));
+        return SharedSuggestionProvider.suggest(ids, builder);
+    }
+
     static CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestNpcIds(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
         try {
             ServerPlayer player = context.getSource().getPlayerOrException();

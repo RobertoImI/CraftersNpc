@@ -1,5 +1,6 @@
 package org.crafterscr.craftersnpc.commands;
 
+import org.crafterscr.craftersnpc.Config;
 import org.crafterscr.craftersnpc.entity.*;
 import org.crafterscr.craftersnpc.dialogue.*;
 import org.crafterscr.craftersnpc.route.*;
@@ -97,7 +98,12 @@ final class NpcRouteCommands {
             context.getSource().sendFailure(Component.literal("No tienes una ruta en edición."));
             return 0;
         }
-        RouteStorage.get(player.serverLevel()).saveRoute(session.get().routeId(), session.get().points());
+        RouteStorage storage = RouteStorage.get(player.serverLevel());
+        if (!storage.hasRoute(session.get().routeId()) && Config.exceeds(storage.routeIds().size() + 1, Config.maxRoutesPerWorld())) {
+            context.getSource().sendFailure(Component.literal("Se alcanzó el máximo de " + Config.maxRoutesPerWorld() + " rutas por mundo (maxRoutesPerWorld). La edición sigue abierta."));
+            return 0;
+        }
+        storage.saveRoute(session.get().routeId(), session.get().points());
         int size = session.get().points().size();
         RouteWandManager.clearSession(player);
         context.getSource().sendSuccess(() -> Component.literal("Ruta guardada con ID " + session.get().routeId() + " con " + size + " puntos."), true);

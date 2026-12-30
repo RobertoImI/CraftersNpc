@@ -1,5 +1,7 @@
 package org.crafterscr.craftersnpc.route;
 
+import org.crafterscr.craftersnpc.Config;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -109,6 +111,11 @@ public final class RouteWandManager {
                 session.points().remove(session.points().size() - 1);
                 player.sendSystemMessage(Component.literal("Último punto eliminado de ruta " + session.routeId()));
             }
+            return;
+        }
+
+        if (Config.exceeds(session.points().size() + 1, Config.maxRoutePoints())) {
+            player.sendSystemMessage(Component.literal("La ruta ya tiene el máximo de " + Config.maxRoutePoints() + " puntos (maxRoutePoints)."));
             return;
         }
 

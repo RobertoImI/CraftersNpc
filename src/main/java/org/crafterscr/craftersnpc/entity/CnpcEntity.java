@@ -45,6 +45,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -598,13 +599,14 @@ public class CnpcEntity extends PathfinderMob {
     }
 
     private void tickDoorInteraction() {
+        boolean travelling = isTravellingRoute();
         if (interactingDoorPos != null) {
             if (!isDoor(interactingDoorPos)) {
                 interactingDoorPos = null;
                 doorCloseDelayTicks = 0;
             } else {
-                double distanceToDoor = distanceToSqr(Vec3.atCenterOf(interactingDoorPos));
-                if (distanceToDoor <= 6.25D) {
+                boolean crossing = travelling && distanceToSqr(Vec3.atCenterOf(interactingDoorPos)) <= 6.25D;
+                if (crossing || isStandingInDoorway(interactingDoorPos)) {
                     doorCloseDelayTicks = 20;
                 } else if (doorCloseDelayTicks > 0) {
                     doorCloseDelayTicks--;
@@ -613,6 +615,14 @@ public class CnpcEntity extends PathfinderMob {
                     interactingDoorPos = null;
                 }
             }
+        }
+
+        /*
+         * Solo abre puertas mientras camina hacia un punto. Un NPC quieto o
+         * esperando no debe mantener abierta la puerta que tiene delante.
+         */
+        if (!travelling) {
+            return;
         }
 
         BlockPos frontDoorPos = findDoorInFront();
@@ -625,9 +635,28 @@ public class CnpcEntity extends PathfinderMob {
         }
 
         interactingDoorPos = frontDoorPos;
-        setDoorOpen(interactingDoorPos, true);
+        boolean opened = setDoorOpen(interactingDoorPos, true);
         doorCloseDelayTicks = 20;
-        swing(InteractionHand.MAIN_HAND);
+        if (opened) {
+            swing(InteractionHand.MAIN_HAND);
+        }
+    }
+
+    /** Indica si el NPC todavía tiene que caminar para llegar a su punto actual. */
+    private boolean isTravellingRoute() {
+        if (!routeEnabled || waitTicks > 0) {
+            return false;
+        }
+        List<RoutePoint> points = currentRoute();
+        if (routeIndex < 0 || routeIndex >= points.size()
+                || nightReturnRouteIndex < 0 || nightReturnRouteIndex >= points.size()) {
+            return false;
+        }
+        return distanceToSqr(currentTargetPos(points)) > 2.25D;
+    }
+
+    private boolean isStandingInDoorway(BlockPos doorBasePos) {
+        return getBoundingBox().intersects(new AABB(doorBasePos).expandTowards(0.0D, 1.0D, 0.0D));
     }
 
     private BlockPos findDoorInFront() {
@@ -671,15 +700,17 @@ public class CnpcEntity extends PathfinderMob {
         return pos.below();
     }
 
-    private void setDoorOpen(BlockPos doorBasePos, boolean open) {
+    /** Devuelve true solo si el estado de la puerta cambió. */
+    private boolean setDoorOpen(BlockPos doorBasePos, boolean open) {
         BlockState doorState = level().getBlockState(doorBasePos);
         if (!(doorState.getBlock() instanceof DoorBlock doorBlock)) {
-            return;
+            return false;
         }
         if (doorState.getValue(DoorBlock.OPEN) == open) {
-            return;
+            return false;
         }
         doorBlock.setOpen(this, level(), doorState, doorBasePos, open);
+        return true;
     }
 
     private void updateNightModeState(List<RoutePoint> baseRoute) {
@@ -1745,6 +1776,9 @@ public class CnpcEntity extends PathfinderMob {
         finishCurrentAction();
         if (!level().isClientSide) {
             NpcRegistry.untrack(this);
+            if (reason.shouldDestroy()) {
+                NpcRegistry.releaseOnDestroy(this);
+            }
         }
         super.remove(reason);
     }

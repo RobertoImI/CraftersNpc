@@ -68,6 +68,10 @@ final class NpcCloneCommands {
             return 0;
         }
 
+        if (!CnpcCommandUtils.canAddNpc(context.getSource(), player, newNpcId)) {
+            return 0;
+        }
+
         boolean sourceWasFixed = source instanceof FixedPositionNpc fixedNpc
                 && fixedNpc.isFixedPosition();
 
@@ -156,7 +160,7 @@ final class NpcCloneCommands {
                     : base;
             String candidate = shortenedBase + suffix;
 
-            if (NpcRegistry.findById(server, candidate).isEmpty()) {
+            if (!NpcRegistry.isIdTaken(server, candidate, null)) {
                 return candidate;
             }
         }
