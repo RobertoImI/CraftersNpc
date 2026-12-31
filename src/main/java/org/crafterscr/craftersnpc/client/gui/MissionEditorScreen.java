@@ -1,7 +1,9 @@
 package org.crafterscr.craftersnpc.client.gui;
 
+import org.crafterscr.craftersnpc.client.MissionGoals;
 import org.crafterscr.craftersnpc.friendship.FriendshipLevel;
 import org.crafterscr.craftersnpc.mission.Mission;
+import org.crafterscr.craftersnpc.mission.MissionItem;
 import org.crafterscr.craftersnpc.mission.MissionObjective;
 import org.crafterscr.craftersnpc.mission.MissionObjective.Type;
 import org.crafterscr.craftersnpc.mission.MissionRules;
@@ -232,14 +234,26 @@ public class MissionEditorScreen extends PanelScreen {
                         MissionChoices.pickPlace(this, library, objective.placeId(), "", objective::setPlaceId));
                 y += 19;
             }
-            case KILL -> {
-                choiceButton(y, choiceWidth, MissionText.mobName(objective.mob()).getString(), "", () -> MissionChoices.pickMob(this, objective.mob(), objective::setMob));
+            case KILL, TAME, BREED, SHEAR -> {
+                choiceButton(y, choiceWidth, MissionText.target(objective).getString(), "", () -> MissionChoices.pickMob(this, objective.type(), objective.mob(), objective::setMob));
                 numberBox(controlsX(), y + 19, 32, objective.amount(), MissionObjective.MAX_AMOUNT, "Cantidad", objective::setAmount);
-                choiceButton(y + 38, choiceWidth, objective.placeId() == 0 ? "En cualquier parte" : library.placeName(objective.placeId()), "Elegir lugar...", () ->
-                        MissionChoices.pickPlace(this, library, objective.placeId(), "En cualquier parte", objective::setPlaceId));
+                wherePicker(objective, y + 38, choiceWidth);
                 y += 57;
             }
             case TALK -> {
+            }
+            default -> {
+                numberBox(controlsX() + 21, y + 1, 32, objective.amount(), MissionObjective.MAX_AMOUNT, "Cantidad", objective::setAmount);
+                if (objective.type().allowsAnyItem() && !objective.item().isEmpty()) {
+                    FlatButton any = new FlatButton(right() - 13, y + 1, 13, 16, "x", false, button -> {
+                        objective.setItem(MissionItem.NONE);
+                        rebuild();
+                    });
+                    any.setTooltip(tooltip("Que valga cualquier cosa."));
+                    addRenderableWidget(any);
+                }
+                wherePicker(objective, y + 22, choiceWidth);
+                y += 41;
             }
         }
         if (objective.type().usesNpc() && !isExtraItem(objective)) {
@@ -258,6 +272,11 @@ public class MissionEditorScreen extends PanelScreen {
             when.setTooltip(tooltip("A la vez: el jugador puede hacer los dos en cualquier orden."));
             addRenderableWidget(when);
         }
+    }
+
+    private void wherePicker(MissionObjective objective, int y, int buttonWidth) {
+        choiceButton(y, buttonWidth, objective.placeId() == 0 ? "En cualquier parte" : library.placeName(objective.placeId()), "Elegir lugar...", () ->
+                MissionChoices.pickPlace(this, library, objective.placeId(), "En cualquier parte", objective::setPlaceId));
     }
 
     private int stepSize(MissionObjective objective) {
@@ -306,6 +325,14 @@ public class MissionEditorScreen extends PanelScreen {
         int y = bodyY() + 60;
         numberBox(contentX + 66, y, 44, mission.experience(), Mission.MAX_EXPERIENCE, "Experiencia", mission::setExperience);
         numberBox(contentX + 66, y + 20, 44, mission.friendship(), Mission.MAX_FRIENDSHIP, "Amistad", mission::setFriendship);
+        if (!mission.endsWithNpc()) {
+            cycleButton(contentX + 66, y + 42, Math.min(170, contentWidth - 66), shorten(mission.isInstantReward() ? "Al instante" : "Al volver con " + giverOr("el NPC"), Math.min(162, contentWidth - 74)),
+                    mission.isInstantReward(), () -> mission.setInstantReward(!mission.isInstantReward()), "Al instante: la recibe al cumplir el último objetivo, sin tener que volver.");
+        }
+    }
+
+    private String giverOr(String missing) {
+        return mission.giverName().isBlank() ? missing : mission.giverName();
     }
 
     private int rulesX() {
@@ -423,12 +450,26 @@ public class MissionEditorScreen extends PanelScreen {
                 y += 21;
             }
             case GO -> NpcUiTheme.label(graphics, font, "Lugar", x, y + 4);
-            case KILL -> {
-                NpcUiTheme.label(graphics, font, "Mob", x, y + 4);
+            case KILL, TAME, BREED, SHEAR -> {
+                NpcUiTheme.label(graphics, font, objective.type() == Type.KILL ? "Mob" : "Animal", x, y + 4);
                 NpcUiTheme.label(graphics, font, "Cuántos", x, y + 23);
                 NpcUiTheme.label(graphics, font, "Dónde", x, y + 42);
+                renderHelp(graphics, objective, y + 61);
             }
             case TALK -> {
+            }
+            default -> {
+                NpcUiTheme.label(graphics, font, objective.type() == Type.BREAK || objective.type() == Type.PLACE || objective.type() == Type.USE ? "Bloque" : "Qué", x, y + 5);
+                boolean optional = objective.type().allowsAnyItem();
+                itemSlot(graphics, controlsX(), y, objective.item().icon(), !optional && objective.item().icon().isEmpty(), mouseX, mouseY, () ->
+                        open(ItemPickerScreen.missionItem(this, WorkItems.title(objective.type()), WorkItems.possible(objective.type(), library.fishing()),
+                                objective.type() == Type.CONSUME ? null : objective.type()::accepts, objective::setItem)));
+                int nameX = controlsX() + 57;
+                boolean missing = objective.item().isEmpty() && !optional;
+                graphics.drawString(font, shorten(missing ? "Elige qué" : MissionText.target(objective).getString(), right() - nameX - (optional ? 16 : 0)), nameX, y + 5,
+                        missing ? NpcUiTheme.WARNING : NpcUiTheme.TEXT, false);
+                NpcUiTheme.label(graphics, font, "Dónde", x, y + 26);
+                renderHelp(graphics, objective, y + 45);
             }
         }
         if (isExtraItem(objective)) {
@@ -444,6 +485,14 @@ public class MissionEditorScreen extends PanelScreen {
         }
         if (mission.objectives().indexOf(objective) > 0) {
             NpcUiTheme.label(graphics, font, "Cuándo", x, bodyBottom() - 11);
+        }
+    }
+
+    private void renderHelp(GuiGraphics graphics, MissionObjective objective, int startY) {
+        int y = startY;
+        for (String line : NpcUiTheme.wrap(font, MissionChoices.help(objective.type()), right() - editorX(), 4)) {
+            NpcUiTheme.label(graphics, font, line, editorX(), y);
+            y += 10;
         }
     }
 
@@ -477,7 +526,10 @@ public class MissionEditorScreen extends PanelScreen {
             boolean first = steps.get(step).get(0) == objective;
             graphics.drawString(font, first ? (step + 1) + "" : "+", contentX + 4, y + 5, first ? NpcUiTheme.ACCENT : NpcUiTheme.MUTED, false);
             boolean delivers = objective.type() == Type.DELIVER && !objective.item().icon().isEmpty();
-            graphics.renderItem(delivers ? objective.item().icon() : MissionChoices.icon(objective.type()), contentX + 14, y + 1);
+            boolean showsItem = delivers || objective.type().usesWorkItem() && !objective.item().icon().isEmpty();
+            if (!MissionGoals.drawMob(graphics, objective, contentX + 14, y + 1)) {
+                graphics.renderItem(showsItem ? objective.item().icon() : MissionGoals.icon(objective.type()), contentX + 14, y + 1);
+            }
             String text = delivers ? objective.amount() + " " + objective.item().displayName().getString()
                     : MissionText.describe(objective, library.placeName(objective.placeId())).getString();
             int color = hasProblem(objective) ? NpcUiTheme.WARNING : active ? NpcUiTheme.TEXT : NpcUiTheme.MUTED;
@@ -506,7 +558,7 @@ public class MissionEditorScreen extends PanelScreen {
             y += LIST_ROW;
         }
         String speaker = selectedText == Mission.Text.FINISH ? mission.closerName() : mission.giverName();
-        NpcUiTheme.label(graphics, font, shorten((speaker.isBlank() ? "El NPC" : speaker) + " dice:", right() - editorX()), editorX(), bodyY() + 2);
+        NpcUiTheme.label(graphics, font, shorten((speaker.isBlank() ? "El NPC" : speaker) + (selectedText == Mission.Text.FINISH && mission.paysInstantly() ? " dice en el chat:" : " dice:"), right() - editorX()), editorX(), bodyY() + 2);
         if (mission.text(selectedText).isBlank()) {
             int lineY = bodyBottom() - 20;
             for (String line : NpcUiTheme.wrap(font, "Vacío dirá: " + selectedText.automatic(), right() - editorX(), 2)) {
@@ -534,6 +586,17 @@ public class MissionEditorScreen extends PanelScreen {
         NpcUiTheme.label(graphics, font, "Experiencia", contentX, y + 4);
         NpcUiTheme.label(graphics, font, "Amistad", contentX, y + 24);
         NpcUiTheme.label(graphics, font, shorten("puntos con quien la entrega", contentWidth - 114), contentX + 114, y + 24);
+        if (!mission.endsWithNpc()) {
+            NpcUiTheme.label(graphics, font, "La recibe", contentX, y + 46);
+            String help = mission.isInstantReward() ? "Al cumplir el último objetivo, esté donde esté. " + giverOr("El NPC") + " se despide por el chat."
+                    : "Tiene que volver a hablar con " + giverOr("quien la da") + " para recibirla.";
+            int helpY = y + 64;
+            for (String line : NpcUiTheme.wrap(font, help, contentWidth, 2)) {
+                NpcUiTheme.label(graphics, font, line, contentX, helpY);
+                helpY += 10;
+            }
+            return;
+        }
         String closer = mission.closerName();
         String text = closer.isBlank() ? "La entrega el NPC del último objetivo, o quien da la misión." : "La recompensa la entrega " + closer + ".";
         int lineY = y + 46;

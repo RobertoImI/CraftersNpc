@@ -1,5 +1,7 @@
 package org.crafterscr.craftersnpc.client.gui;
 
+import org.crafterscr.craftersnpc.client.MobPortraits;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -14,10 +16,22 @@ import java.util.List;
 class SearchListScreen extends PanelScreen {
     private static final int ROW = 20;
 
-    /** @param detail texto pequeño de ayuda, o vacío */
-    record Entry(ItemStack icon, String label, String detail, boolean current, Runnable onPick) {
+    /**
+     * @param detail texto pequeño de ayuda, o vacío
+     * @param mob id del mob que se dibuja en lugar del icono, o vacío
+     */
+    record Entry(ItemStack icon, String label, String detail, boolean current, Runnable onPick, String mob) {
+        Entry(ItemStack icon, String label, String detail, boolean current, Runnable onPick) {
+            this(icon, label, detail, current, onPick, "");
+        }
+
+        /** Título que separa grupos; no se puede elegir. */
+        static Entry heading(String label) {
+            return new Entry(ItemStack.EMPTY, label, "", false, null);
+        }
+
         private boolean matches(String needle) {
-            return ItemEntryView.normalize(label + " " + detail).contains(needle);
+            return onPick == null ? needle.isEmpty() : ItemEntryView.normalize(label + " " + detail).contains(needle);
         }
     }
 
@@ -88,6 +102,11 @@ class SearchListScreen extends PanelScreen {
     }
 
     private void renderEntry(GuiGraphics graphics, Entry entry, int y, int mouseX, int mouseY) {
+        if (entry.onPick() == null) {
+            graphics.drawString(font, entry.label(), contentX + 5, y + 8, NpcUiTheme.ACCENT, false);
+            graphics.fill(contentX + 10 + font.width(entry.label()), y + 12, contentX + contentWidth - 8, y + 13, 0xFF3A4456);
+            return;
+        }
         Zone zone = new Zone(contentX, y, contentWidth - 4, ROW, () -> {
             entry.onPick().run();
             onClose();
@@ -96,7 +115,9 @@ class SearchListScreen extends PanelScreen {
         if (entry.current() || zone.contains(mouseX, mouseY)) {
             graphics.fill(contentX, y, contentX + contentWidth - 4, y + ROW, entry.current() ? 0xFF2F5F5A : 0xFF3A4456);
         }
-        graphics.renderItem(entry.icon(), contentX + 3, y + 2);
+        if (!MobPortraits.draw(graphics, entry.mob(), contentX + 3, y + 2)) {
+            graphics.renderItem(entry.icon(), contentX + 3, y + 2);
+        }
         int textX = contentX + 24;
         int available = contentWidth - 34;
         String label = shorten(entry.label(), available);

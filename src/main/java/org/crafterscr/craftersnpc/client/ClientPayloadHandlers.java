@@ -4,12 +4,14 @@ import org.crafterscr.craftersnpc.client.gui.ConversationScreen;
 import org.crafterscr.craftersnpc.client.gui.MissionEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.MissionJournalScreen;
 import org.crafterscr.craftersnpc.client.gui.MissionListScreen;
+import org.crafterscr.craftersnpc.client.gui.MissionToast;
 import org.crafterscr.craftersnpc.client.gui.NpcConversationEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcDialogueEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcGiftEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcShopEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.ShopScreen;
+import org.crafterscr.craftersnpc.mission.MissionCard;
 import org.crafterscr.craftersnpc.network.CloseConversationPayload;
 import org.crafterscr.craftersnpc.network.MissionHudPayload;
 import org.crafterscr.craftersnpc.network.MissionScreenPayload;
@@ -90,6 +92,7 @@ public final class ClientPayloadHandlers {
                 }
                 case MissionScreenPayload.LIST -> minecraft.setScreen(new MissionListScreen(payload.data()));
                 case MissionScreenPayload.EDITOR -> minecraft.setScreen(new MissionEditorScreen(payload.data()));
+                case MissionScreenPayload.COMPLETED -> minecraft.getToasts().addToast(new MissionToast(MissionCard.load(payload.data(), minecraft.level.registryAccess())));
                 default -> {
                 }
             }

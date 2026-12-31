@@ -86,6 +86,7 @@ public final class Mission {
     private final List<Reward> rewards = new ArrayList<>();
     private int experience;
     private int friendship;
+    private boolean instantReward;
     private MissionRules rules = new MissionRules();
 
     public Mission(int id, String name) {
@@ -231,6 +232,25 @@ public final class Mission {
         return closer == null ? giverName() : closer.npcName();
     }
 
+    /** Si lo último que hay que hacer es ver a un NPC: la recompensa la da él en ese momento. */
+    public boolean endsWithNpc() {
+        return closer() != null;
+    }
+
+    /** Lo que eligió el editor. Solo se aplica si no termina con un NPC. */
+    public boolean isInstantReward() {
+        return instantReward;
+    }
+
+    public void setInstantReward(boolean instantReward) {
+        this.instantReward = instantReward;
+    }
+
+    /** La recompensa se recibe al cumplir lo último, sin volver con nadie. */
+    public boolean paysInstantly() {
+        return instantReward && !endsWithNpc() && !objectives.isEmpty();
+    }
+
     private MissionObjective closer() {
         List<List<MissionObjective>> steps = steps();
         MissionObjective closer = null;
@@ -326,6 +346,7 @@ public final class Mission {
         tag.put("Rewards", saveRewards(rewards, registries));
         tag.putInt("Experience", experience);
         tag.putInt("Friendship", friendship);
+        tag.putBoolean("InstantReward", instantReward);
         tag.put("Rules", rules.save());
         return tag;
     }
@@ -350,6 +371,7 @@ public final class Mission {
         mission.rewards.addAll(loadRewards(tag, registries));
         mission.setExperience(tag.getInt("Experience"));
         mission.setFriendship(tag.getInt("Friendship"));
+        mission.instantReward = tag.getBoolean("InstantReward");
         mission.rules = MissionRules.load(tag.getCompound("Rules"));
         return mission;
     }

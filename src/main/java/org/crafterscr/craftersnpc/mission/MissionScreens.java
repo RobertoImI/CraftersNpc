@@ -8,6 +8,7 @@ import org.crafterscr.craftersnpc.storage.NpcIdStorage;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,9 +63,17 @@ public final class MissionScreens {
         PacketDistributor.sendToPlayer(player, new MissionScreenPayload(MissionScreenPayload.LIST, data));
     }
 
+    static void showCompleted(ServerPlayer player, Mission mission) {
+        CompoundTag data = MissionService.card(player, mission, MissionCard.State.COMPLETED).save(player.registryAccess());
+        PacketDistributor.sendToPlayer(player, new MissionScreenPayload(MissionScreenPayload.COMPLETED, data));
+    }
+
     private static void openEditor(ServerPlayer player, Mission mission) {
         CompoundTag data = library(player.getServer());
         data.put("Mission", mission.save(player.registryAccess()));
+        ListTag fishing = new ListTag();
+        FishingLoot.items(player.getServer()).forEach(item -> fishing.add(StringTag.valueOf(item)));
+        data.put("Fishing", fishing);
         PacketDistributor.sendToPlayer(player, new MissionScreenPayload(MissionScreenPayload.EDITOR, data));
     }
 

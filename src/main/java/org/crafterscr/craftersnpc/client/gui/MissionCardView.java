@@ -97,8 +97,11 @@ final class MissionCardView {
             boolean finished = goal.goal().isDone() || goal.goal().isCollected();
             ItemStack icon = MissionGoals.icon(goal.goal().objective());
             NpcUiTheme.slot(graphics, x, y, finished ? DONE : NpcUiTheme.BORDER);
-            graphics.renderItem(icon, x + 1, y + 1);
-            if (mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18) {
+            boolean mob = MissionGoals.drawMob(graphics, goal.goal().objective(), x + 1, y + 1);
+            if (!mob) {
+                graphics.renderItem(icon, x + 1, y + 1);
+            }
+            if (!mob && mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18) {
                 hovered = icon;
             }
 

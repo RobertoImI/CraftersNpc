@@ -1,5 +1,6 @@
 package org.crafterscr.craftersnpc.client.gui;
 
+import org.crafterscr.craftersnpc.client.MissionGoals;
 import org.crafterscr.craftersnpc.conversation.NpcConversation;
 import org.crafterscr.craftersnpc.conversation.NpcConversation.MissionCondition;
 import org.crafterscr.craftersnpc.entity.ModEntities;
@@ -33,29 +34,50 @@ final class MissionChoices {
         Minecraft.getInstance().setScreen(screen);
     }
 
-    static ItemStack icon(MissionObjective.Type type) {
-        return new ItemStack(switch (type) {
-            case TALK -> Items.OAK_SIGN;
-            case DELIVER -> Items.CHEST;
-            case CARRY -> Items.PAPER;
-            case GO -> Items.COMPASS;
-            case KILL -> Items.IRON_SWORD;
-        });
-    }
-
     static void pickType(Screen parent, MissionObjective.Type current, Consumer<MissionObjective.Type> onPick) {
         List<SearchListScreen.Entry> entries = new ArrayList<>();
+        MissionObjective.Group group = null;
         for (MissionObjective.Type type : MissionObjective.Type.values()) {
+            if (type.group() != group) {
+                group = type.group();
+                entries.add(SearchListScreen.Entry.heading(group.displayName()));
+            }
             String detail = switch (type) {
                 case TALK -> "Conversar con un NPC";
                 case DELIVER -> "Conseguir objetos y dárselos a un NPC";
                 case CARRY -> "La misión da algo para llevárselo a otro NPC";
                 case GO -> "Llegar a un sitio, con el radio que elijas";
                 case KILL -> "De Minecraft o de cualquier mod";
+                case BREAK -> "Minar, talar o cosechar";
+                case PLACE -> "Construir o plantar";
+                case CRAFT -> "En la mesa o en el inventario";
+                case SMELT -> "Horno, ahumador o alto horno";
+                case FISH -> "Un pez concreto o lo que salga";
+                case TAME -> "Lobos, gatos, caballos...";
+                case BREED -> "Darles de comer para que tengan crías";
+                case SHEAR -> "Ovejas y demás, con tijeras";
+                case CONSUME -> "Comida, bebida o una poción";
+                case USE -> "Abrir un cofre, tocar una campana...";
             };
-            entries.add(new SearchListScreen.Entry(icon(type), type.displayName(), detail, type == current, () -> onPick.accept(type)));
+            entries.add(new SearchListScreen.Entry(MissionGoals.icon(type), type.displayName(), detail, type == current, () -> onPick.accept(type)));
         }
         open(new SearchListScreen(parent, "¿Qué hay que hacer?", "", entries));
+    }
+
+    /** Lo que conviene saber al configurar cada tipo, o vacío. */
+    static String help(MissionObjective.Type type) {
+        return switch (type) {
+            case BREAK -> "No cuentan los bloques que puso un jugador. Los cultivos cuentan si ya maduraron.";
+            case PLACE -> "Si el jugador quita uno de los que puso, se le resta. Elige semillas para pedir que plante.";
+            case CRAFT -> "Cuenta cada objeto que sale: un tronco da 4 tablas.";
+            case SMELT -> "Cuenta cuando el jugador lo saca del horno.";
+            case FISH -> "Solo salen cosas que se pueden pescar. Sin elegir nada, vale cualquiera.";
+            case CONSUME -> "Sin elegir nada, vale cualquier comida o bebida.";
+            case SHEAR -> "Cuenta cada animal, no la lana que suelta.";
+            case BREED -> "Cuenta cada cría.";
+            case USE -> "Dar clic derecho a ese bloque: abrir un cofre, jalar una palanca, tocar una campana... Cuenta cada clic.";
+            default -> "";
+        };
     }
 
     static void pickNpc(Screen parent, MissionLibrary library, String title, String currentId, Consumer<MissionLibrary.Npc> onPick) {
@@ -68,20 +90,22 @@ final class MissionChoices {
     }
 
     /** Todos los seres vivos registrados, así también aparecen los de otros mods. */
-    static void pickMob(Screen parent, String current, Consumer<String> onPick) {
+    static void pickMob(Screen parent, MissionObjective.Type goal, String current, Consumer<String> onPick) {
         List<SearchListScreen.Entry> entries = new ArrayList<>();
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            if (type == EntityType.PLAYER || type == EntityType.ARMOR_STAND || type == ModEntities.CNPC.get() || !DefaultAttributes.hasSupplier(type)) {
+            if (type == EntityType.PLAYER || type == EntityType.ARMOR_STAND || type == ModEntities.CNPC.get() || !DefaultAttributes.hasSupplier(type) || !AnimalUses.allows(goal, type)) {
                 continue;
             }
             String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
             SpawnEggItem egg = SpawnEggItem.byId(type);
             entries.add(new SearchListScreen.Entry(egg == null ? ItemStack.EMPTY : new ItemStack(egg), type.getDescription().getString(), id,
-                    id.equals(current), () -> onPick.accept(id)));
+                    id.equals(current), () -> onPick.accept(id), id));
         }
         entries.sort(Comparator.comparing(entry -> ItemEntryView.normalize(entry.label())));
-        entries.add(0, new SearchListScreen.Entry(new ItemStack(Items.ROTTEN_FLESH), "Cualquier monstruo", "zombis, esqueletos y demás", current.isEmpty(), () -> onPick.accept("")));
-        open(new SearchListScreen(parent, "¿Qué mob hay que matar?", "", entries));
+        boolean kill = goal == MissionObjective.Type.KILL;
+        entries.add(0, new SearchListScreen.Entry(MissionGoals.icon(goal), kill ? "Cualquier monstruo" : "Cualquier animal",
+                kill ? "zombis, esqueletos y demás" : "", current.isEmpty(), () -> onPick.accept("")));
+        open(new SearchListScreen(parent, kill ? "¿Qué mob hay que matar?" : "¿Qué animal?", "", entries));
     }
 
     /** @param anywhere texto para "ningún lugar", o vacío si es obligatorio elegir uno */

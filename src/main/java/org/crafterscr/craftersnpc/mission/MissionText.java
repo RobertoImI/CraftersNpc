@@ -19,8 +19,22 @@ public final class MissionText {
             case DELIVER -> Component.literal("Lleva a " + npc + ": ").append(objective.item().displayName());
             case CARRY -> packageName(objective).append(" para " + npc);
             case GO -> Component.literal("Ve a " + (placeName.isBlank() ? "..." : placeName));
-            case KILL -> Component.literal("Mata: ").append(mobName(objective.mob())).append(objective.placeId() == 0 ? "" : " (en " + placeName + ")");
+            default -> action(objective).append(objective.placeId() == 0 ? "" : " (en " + placeName + ")");
         };
+    }
+
+    /** Lo que hay que hacer, sin decir dónde: "Rompe: Mena de diamante". */
+    public static MutableComponent action(MissionObjective objective) {
+        String verb = objective.isHarvest() ? "Cosecha" : objective.type().verb();
+        return Component.literal(verb + ": ").append(target(objective));
+    }
+
+    /** El mob, objeto o bloque del objetivo. */
+    public static Component target(MissionObjective objective) {
+        if (objective.type().usesMob()) {
+            return objective.mob().isEmpty() && objective.type() != MissionObjective.Type.KILL ? Component.literal("cualquier animal") : mobName(objective.mob());
+        }
+        return objective.item().isEmpty() ? Component.literal(objective.type().allowsAnyItem() ? "cualquier cosa" : "...") : objective.item().displayName();
     }
 
     static MutableComponent packageName(MissionObjective objective) {

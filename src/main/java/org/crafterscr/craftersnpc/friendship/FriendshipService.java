@@ -6,6 +6,7 @@ import org.crafterscr.craftersnpc.entity.NpcPlayerMemory;
 import org.crafterscr.craftersnpc.gift.NpcGiftData;
 import org.crafterscr.craftersnpc.gift.NpcGiftMessages;
 import org.crafterscr.craftersnpc.gift.NpcGiftReward;
+import org.crafterscr.craftersnpc.mission.MissionService;
 
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -120,6 +121,7 @@ public final class FriendshipService {
         } else if (change != 0) {
             showStatus(npc, player, memory, change);
         }
+        MissionService.givePendingFriendship(npc, player);
     }
 
     public static void onHit(CnpcEntity npc, ServerPlayer player) {

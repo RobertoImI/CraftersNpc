@@ -4,6 +4,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.Locale;
 
@@ -14,13 +18,46 @@ public final class MissionObjective {
     public static final int MAX_NPC_TEXT = 400;
     public static final int MAX_PACKAGE_NAME = 40;
 
-    public enum Type {
-        TALK("Hablar con"), DELIVER("Entregar"), CARRY("Llevar paquete"), GO("Ir a un lugar"), KILL("Matar mobs");
+    /** Para ordenar la lista del editor. */
+    public enum Group {
+        NPCS("Con NPCs"), WORLD("Lugares y mobs"), WORK("Trabajo"), ANIMALS("Animales"), ACTIONS("Acciones");
 
         private final String displayName;
 
-        Type(String displayName) {
+        Group(String displayName) {
             this.displayName = displayName;
+        }
+
+        public String displayName() {
+            return displayName;
+        }
+    }
+
+    public enum Type {
+        TALK(Group.NPCS, "Hablar con", ""), DELIVER(Group.NPCS, "Entregar", ""), CARRY(Group.NPCS, "Llevar paquete", ""),
+        GO(Group.WORLD, "Ir a un lugar", ""), KILL(Group.WORLD, "Matar mobs", "Mata"),
+        BREAK(Group.WORK, "Romper bloques", "Rompe"), PLACE(Group.WORK, "Colocar bloques", "Coloca"), CRAFT(Group.WORK, "Fabricar", "Fabrica"),
+        SMELT(Group.WORK, "Cocinar en horno", "Cocina"), FISH(Group.WORK, "Pescar", "Pesca"),
+        TAME(Group.ANIMALS, "Domar", "Doma"), BREED(Group.ANIMALS, "Criar", "Cría"), SHEAR(Group.ANIMALS, "Esquilar", "Esquila"),
+        CONSUME(Group.ACTIONS, "Comer o beber", "Come o bebe"), USE(Group.ACTIONS, "Interactuar", "Interactúa con");
+
+        private final Group group;
+        private final String displayName;
+        private final String verb;
+
+        Type(Group group, String displayName, String verb) {
+            this.group = group;
+            this.displayName = displayName;
+            this.verb = verb;
+        }
+
+        public Group group() {
+            return group;
+        }
+
+        /** Con lo que empieza su texto para el jugador: "Mata", "Rompe"... Vacío si no lleva. */
+        String verb() {
+            return verb;
         }
 
         public String displayName() {
@@ -29,11 +66,49 @@ public final class MissionObjective {
 
         /** Se cumple hablando con un NPC. */
         public boolean usesNpc() {
-            return this == TALK || this == DELIVER || this == CARRY;
+            return group == Group.NPCS;
         }
 
         public boolean usesAmount() {
-            return this == DELIVER || this == KILL;
+            return this != TALK && this != CARRY && this != GO;
+        }
+
+        public boolean usesMob() {
+            return this == KILL || group == Group.ANIMALS;
+        }
+
+        /** Se hace con un objeto o bloque, sin tener que entregarlo. */
+        public boolean usesWorkItem() {
+            return group == Group.WORK || group == Group.ACTIONS;
+        }
+
+        /** Puede dejarse sin elegir el objeto: vale cualquiera. */
+        public boolean allowsAnyItem() {
+            return this == FISH || this == CONSUME;
+        }
+
+        /** Se puede pedir que ocurra en un lugar concreto. */
+        public boolean allowsPlace() {
+            return this != GO && !usesNpc();
+        }
+
+        /** Distingue, por ejemplo, una poción de otra. De un bloque solo importa cuál es. */
+        private boolean usesDetails() {
+            return this == CRAFT || this == FISH || this == CONSUME;
+        }
+
+        /** Si tiene sentido pedir este objeto. */
+        public boolean accepts(ItemStack stack) {
+            return switch (this) {
+                case BREAK -> stack.getItem() instanceof BlockItem || isCrop(stack);
+                case PLACE, USE -> stack.getItem() instanceof BlockItem;
+                case CONSUME -> stack.getUseAnimation() == UseAnim.EAT || stack.getUseAnimation() == UseAnim.DRINK;
+                default -> true;
+            };
+        }
+
+        private static boolean isCrop(ItemStack stack) {
+            return stack.is(Tags.Items.CROPS);
         }
 
         private static Type byName(String name) {
@@ -72,8 +147,18 @@ public final class MissionObjective {
         return type;
     }
 
+    /** Quita lo que ya estaba elegido si no sirve para el nuevo tipo. */
     public void setType(Type type) {
+        if (type == this.type) {
+            return;
+        }
         this.type = type;
+        if (type.usesMob()) {
+            mob = "";
+        }
+        if (type.usesWorkItem()) {
+            setItem(item.isAnyOf(type::accepts) ? item : MissionItem.NONE);
+        }
     }
 
     /** Se hace al mismo tiempo que el anterior, en cualquier orden. */
@@ -98,13 +183,13 @@ public final class MissionObjective {
         npcName = name;
     }
 
-    /** Lo que hay que entregar, o el objeto que hace de paquete. */
+    /** Lo que hay que entregar, romper, fabricar... o el objeto que hace de paquete. */
     public MissionItem item() {
         return item;
     }
 
     public void setItem(MissionItem item) {
-        this.item = item;
+        this.item = type.usesWorkItem() && !type.usesDetails() ? item.withoutDetails() : item;
     }
 
     public int amount() {
@@ -123,7 +208,7 @@ public final class MissionObjective {
         this.packageName = Mission.limit(packageName, MAX_PACKAGE_NAME);
     }
 
-    /** Mob que hay que matar ("minecraft:zombie"). Vacío = cualquier monstruo. */
+    /** Mob que hay que matar, domar... ("minecraft:zombie"). Vacío = cualquier monstruo o animal. */
     public String mob() {
         return mob;
     }
@@ -132,7 +217,7 @@ public final class MissionObjective {
         this.mob = mob;
     }
 
-    /** Lugar al que ir, o donde deben morir los mobs. 0 = ninguno. */
+    /** Lugar al que ir, o donde hay que hacerlo. 0 = ninguno. */
     public int placeId() {
         return placeId;
     }
@@ -174,7 +259,25 @@ public final class MissionObjective {
         if (type == Type.GO && placeId == 0) {
             return "elige el lugar";
         }
-        return type == Type.KILL && !mobExists() ? "ese mob ya no existe" : "";
+        if (type.usesWorkItem()) {
+            return itemProblem();
+        }
+        return type.usesMob() && !mobExists() ? "ese mob ya no existe" : "";
+    }
+
+    private String itemProblem() {
+        if (item.isEmpty()) {
+            return type.allowsAnyItem() ? "" : type == Type.CRAFT || type == Type.SMELT ? "elige el objeto" : "elige el bloque";
+        }
+        if (item.icon().isEmpty()) {
+            return "el objeto ya no existe";
+        }
+        return item.isAnyOf(type::accepts) ? "" : type == Type.CONSUME ? "eso no se come ni se bebe" : "eso no es un bloque";
+    }
+
+    /** Un cultivo que se cosecha, como el trigo, y no un bloque cualquiera. */
+    boolean isHarvest() {
+        return type == Type.BREAK && Type.isCrop(item.icon());
     }
 
     private boolean mobExists() {

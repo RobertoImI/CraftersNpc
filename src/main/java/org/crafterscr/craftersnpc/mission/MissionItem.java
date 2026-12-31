@@ -15,6 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.function.Predicate;
+
 /**
  * Lo que pide una misión: un ítem ("minecraft:apple"), un grupo ("#minecraft:logs")
  * o un objeto exacto con sus datos, como una poción concreta.
@@ -48,17 +50,46 @@ public record MissionItem(String key, ItemStack exact) {
         if (stack.isEmpty() || isEmpty()) {
             return false;
         }
+        return (!exact.isEmpty() || !stack.isEnchanted() && !stack.has(DataComponents.CUSTOM_NAME)) && accepts(stack);
+    }
+
+    /** Como matches, pero sin descartar lo encantado o con nombre: aquí no se le quita nada al jugador. */
+    boolean accepts(ItemStack stack) {
+        if (stack.isEmpty() || isEmpty()) {
+            return false;
+        }
         if (!exact.isEmpty()) {
             return ItemStack.isSameItemSameComponents(stack, exact);
-        }
-        if (stack.isEnchanted() || stack.has(DataComponents.CUSTOM_NAME)) {
-            return false;
         }
         if (!NpcGiftData.isGroup(key)) {
             return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(key);
         }
         ResourceLocation id = ResourceLocation.tryParse(key.substring(1));
         return id != null && stack.is(TagKey.create(Registries.ITEM, id));
+    }
+
+    /** Si el ítem, o alguno del grupo, cumple la condición. */
+    public boolean isAnyOf(Predicate<ItemStack> condition) {
+        ResourceLocation id = NpcGiftData.isGroup(key) ? ResourceLocation.tryParse(key.substring(1)) : null;
+        if (id == null) {
+            return condition.test(icon());
+        }
+        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, id))) {
+            if (condition.test(new ItemStack(holder.value()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Como isAnyOf, pero tienen que cumplirla todos los del grupo. */
+    public boolean isAllOf(Predicate<ItemStack> condition) {
+        return !icon().isEmpty() && !isAnyOf(condition.negate());
+    }
+
+    /** Sin los datos propios del objeto, como su nombre o sus encantamientos. */
+    MissionItem withoutDetails() {
+        return exact.isEmpty() ? this : of(key);
     }
 
     /** Objeto para dibujar. Vacío si ya no existe, por ejemplo al quitar un mod. */

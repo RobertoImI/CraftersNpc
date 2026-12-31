@@ -4,6 +4,7 @@ import org.crafterscr.craftersnpc.client.CraftersNpcClient;
 import org.crafterscr.craftersnpc.commands.CnpcCommands;
 import org.crafterscr.craftersnpc.entity.ModEntities;
 import org.crafterscr.craftersnpc.mission.MissionEvents;
+import org.crafterscr.craftersnpc.mission.PlacedBlocks;
 import org.crafterscr.craftersnpc.network.CnpcNetwork;
 import org.crafterscr.craftersnpc.route.RouteWandManager;
 
@@ -29,6 +30,7 @@ public class CraftersNpc {
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModEntities.registerAttributes(modEventBus);
+        PlacedBlocks.register(modEventBus);
         CnpcNetwork.register(modEventBus);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CraftersNpcClient.register(modEventBus);

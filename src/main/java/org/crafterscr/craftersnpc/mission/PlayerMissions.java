@@ -98,6 +98,8 @@ public final class PlayerMissions {
     /** Momento real en que terminó cada una por última vez. */
     private final Map<Integer, Long> completedAt = new HashMap<>();
     private final Set<Integer> pinned = new LinkedHashSet<>();
+    /** Amistad ganada lejos de quien dio la misión, por id de misión. Se suma al volver a hablarle. */
+    private final Map<Integer, Integer> pendingFriendship = new LinkedHashMap<>();
 
     public Collection<Progress> active() {
         return active.values();
@@ -156,6 +158,10 @@ public final class PlayerMissions {
         return progress;
     }
 
+    Map<Integer, Integer> pendingFriendship() {
+        return pendingFriendship;
+    }
+
     void abandon(int missionId) {
         unpin(missionId);
         active.remove(missionId);
@@ -177,7 +183,7 @@ public final class PlayerMissions {
     }
 
     boolean isEmpty() {
-        return active.isEmpty() && completed.isEmpty();
+        return active.isEmpty() && completed.isEmpty() && pendingFriendship.isEmpty();
     }
 
     CompoundTag save() {
@@ -206,6 +212,9 @@ public final class PlayerMissions {
         ListTag pinnedTag = new ListTag();
         pinned.forEach(mission -> pinnedTag.add(pair(mission, 1)));
         tag.put("Pinned", pinnedTag);
+        ListTag friendshipTag = new ListTag();
+        pendingFriendship.forEach((mission, points) -> friendshipTag.add(pair(mission, points)));
+        tag.put("PendingFriendship", friendshipTag);
         return tag;
     }
 
@@ -232,6 +241,9 @@ public final class PlayerMissions {
         for (Tag value : tag.getList("Completed", Tag.TAG_COMPOUND)) {
             missions.completed.put(((CompoundTag) value).getInt("Id"), ((CompoundTag) value).getInt("Value"));
             missions.completedAt.put(((CompoundTag) value).getInt("Id"), ((CompoundTag) value).getLong("At"));
+        }
+        for (Tag value : tag.getList("PendingFriendship", Tag.TAG_COMPOUND)) {
+            missions.pendingFriendship.put(((CompoundTag) value).getInt("Id"), ((CompoundTag) value).getInt("Value"));
         }
         return missions;
     }

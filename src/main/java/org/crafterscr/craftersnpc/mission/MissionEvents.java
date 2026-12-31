@@ -33,6 +33,7 @@ public final class MissionEvents {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, MissionEvents::onDeath);
         NeoForge.EVENT_BUS.addListener(MissionEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(MissionEvents::onLogout);
+        MissionWork.register();
     }
 
     private static void onDeath(LivingDeathEvent event) {
@@ -55,6 +56,8 @@ public final class MissionEvents {
         }
         if (player.tickCount % PLACE_CHECK_TICKS == 0) {
             MissionService.checkPlaces(player);
+            /* Se paga aquí y no en medio de una acción, cuando el juego todavía está cambiando el inventario. */
+            MissionService.payFinished(player);
         }
         if (player.tickCount % TRACKER_TICKS == 0) {
             if (player.isAlive()) {

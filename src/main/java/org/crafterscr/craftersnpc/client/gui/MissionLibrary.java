@@ -7,7 +7,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** NPCs y lugares que se pueden elegir mientras se editan misiones. */
@@ -21,6 +23,7 @@ final class MissionLibrary {
     private final List<NamedMission> missions = new ArrayList<>();
     private final List<Npc> npcs = new ArrayList<>();
     private final List<MissionPlace> places = new ArrayList<>();
+    private final Set<String> fishing = new HashSet<>();
 
     MissionLibrary(CompoundTag data) {
         for (Tag value : data.getList("Npcs", Tag.TAG_COMPOUND)) {
@@ -30,9 +33,17 @@ final class MissionLibrary {
         for (Tag value : data.getList("MissionNames", Tag.TAG_COMPOUND)) {
             missions.add(new NamedMission(((CompoundTag) value).getInt("Id"), ((CompoundTag) value).getString("Name")));
         }
+        for (Tag value : data.getList("Fishing", Tag.TAG_STRING)) {
+            fishing.add(value.getAsString());
+        }
         for (Tag value : data.getList("Places", Tag.TAG_COMPOUND)) {
             places.add(MissionPlace.load((CompoundTag) value));
         }
+    }
+
+    /** Ids de lo que puede salir pescando en este servidor. */
+    Set<String> fishing() {
+        return fishing;
     }
 
     List<NamedMission> missions() {

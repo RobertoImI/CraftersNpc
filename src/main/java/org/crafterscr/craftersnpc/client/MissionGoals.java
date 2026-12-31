@@ -4,6 +4,7 @@ import org.crafterscr.craftersnpc.mission.MissionCard;
 import org.crafterscr.craftersnpc.mission.MissionObjective;
 import org.crafterscr.craftersnpc.mission.MissionText;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -21,16 +22,43 @@ public final class MissionGoals {
             case DELIVER, CARRY -> objective.item().icon();
             case TALK -> new ItemStack(Items.PLAYER_HEAD);
             case GO -> new ItemStack(Items.COMPASS);
-            case KILL -> mobIcon(objective.mob());
+            default -> objective.type().usesMob() ? mobIcon(objective)
+                    : objective.item().isEmpty() ? icon(objective.type()) : objective.item().icon();
         };
     }
 
-    /** Huevo del mob si tiene; si no, una espada. */
-    private static ItemStack mobIcon(String mob) {
-        ResourceLocation id = ResourceLocation.tryParse(mob);
-        SpawnEggItem egg = mob.isEmpty() || id == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(id) ? null
+    /** Dibuja el mob del objetivo. Devuelve false si no lleva uno, y hay que usar icon. */
+    public static boolean drawMob(GuiGraphics graphics, MissionObjective objective, int x, int y) {
+        return objective.type().usesMob() && MobPortraits.draw(graphics, objective.mob(), x, y);
+    }
+
+    /** Dibujo que representa cada tipo de objetivo. */
+    public static ItemStack icon(MissionObjective.Type type) {
+        return new ItemStack(switch (type) {
+            case TALK -> Items.OAK_SIGN;
+            case DELIVER -> Items.CHEST;
+            case CARRY -> Items.PAPER;
+            case GO -> Items.COMPASS;
+            case KILL -> Items.IRON_SWORD;
+            case BREAK -> Items.IRON_PICKAXE;
+            case PLACE -> Items.BRICKS;
+            case CRAFT -> Items.CRAFTING_TABLE;
+            case SMELT -> Items.FURNACE;
+            case FISH -> Items.FISHING_ROD;
+            case TAME -> Items.BONE;
+            case BREED -> Items.WHEAT;
+            case SHEAR -> Items.SHEARS;
+            case CONSUME -> Items.BREAD;
+            case USE -> Items.LEVER;
+        });
+    }
+
+    /** Solo se ve si el mob no se puede dibujar: su huevo o, si no tiene, el dibujo del tipo de objetivo. */
+    private static ItemStack mobIcon(MissionObjective objective) {
+        ResourceLocation id = ResourceLocation.tryParse(objective.mob());
+        SpawnEggItem egg = objective.mob().isEmpty() || id == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(id) ? null
                 : SpawnEggItem.byId(BuiltInRegistries.ENTITY_TYPE.get(id));
-        return new ItemStack(egg == null ? Items.IRON_SWORD : egg);
+        return egg == null ? icon(objective.type()) : new ItemStack(egg);
     }
 
     public static String title(MissionCard.Goal goal) {
@@ -40,7 +68,7 @@ public final class MissionGoals {
             case CARRY -> objective.packageName().isBlank() ? objective.item().displayName().getString() : objective.packageName();
             case TALK -> "Habla con " + objective.npcName();
             case GO -> "Ve a " + goal.placeName();
-            case KILL -> "Mata: " + MissionText.mobName(objective.mob()).getString();
+            default -> MissionText.action(objective).getString();
         };
     }
 
@@ -58,8 +86,8 @@ public final class MissionGoals {
             case DELIVER -> !goal.isCollected() ? "Consíguelo para " + objective.npcName()
                     : talking || !card.isDeliveryReady(goal) ? "¡Ya lo tienes!" : "¡Ya tienes todo! Regresa con " + objective.npcName();
             case CARRY -> "Llévaselo a " + objective.npcName();
-            case KILL -> goal.placeName().isBlank() ? "" : "En " + goal.placeName();
             case TALK, GO -> "";
+            default -> goal.placeName().isBlank() ? "" : "En " + goal.placeName();
         };
     }
 

@@ -122,15 +122,20 @@ abstract class PanelScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        confirmDiscard = false;
+        /* Cancelar necesita saber si ya se había avisado, así que se olvida después del clic y no antes. */
+        boolean asked = confirmDiscard;
         for (Zone zone : List.copyOf(zones)) {
             if (zone.contains(mouseX, mouseY)) {
+                confirmDiscard = false;
                 NpcGiftEditorScreen.playClick();
                 zone.onClick().run();
                 return true;
             }
         }
         boolean handled = super.mouseClicked(mouseX, mouseY, button);
+        if (asked) {
+            confirmDiscard = false;
+        }
         /* Al reconstruir durante un clic, el botón pulsado ya no existe y no debe quedar enfocado. */
         if (getFocused() != null && !children().contains(getFocused())) {
             setFocused(null);

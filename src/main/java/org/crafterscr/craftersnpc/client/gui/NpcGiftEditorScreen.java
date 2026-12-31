@@ -652,15 +652,21 @@ public class NpcGiftEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        confirmDiscard = false;
+        /* Cancelar necesita saber si ya se había avisado, así que se olvida después del clic y no antes. */
+        boolean asked = confirmDiscard;
         for (Zone zone : List.copyOf(zones)) {
             if (zone.contains(mouseX, mouseY)) {
+                confirmDiscard = false;
                 playClick();
                 zone.onClick().run();
                 return true;
             }
         }
-        return clickWidgets(mouseX, mouseY, button);
+        boolean handled = clickWidgets(mouseX, mouseY, button);
+        if (asked) {
+            confirmDiscard = false;
+        }
+        return handled;
     }
 
     @Override

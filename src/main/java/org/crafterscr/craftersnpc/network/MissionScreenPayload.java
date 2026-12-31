@@ -13,6 +13,8 @@ public record MissionScreenPayload(int screen, CompoundTag data) implements Cust
     public static final int JOURNAL = 0;
     public static final int LIST = 1;
     public static final int EDITOR = 2;
+    /** No abre nada: es el aviso de una misión que se pagó al instante. */
+    public static final int COMPLETED = 3;
 
     public static final Type<MissionScreenPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CraftersNpc.MODID, "mission_screen"));
     public static final StreamCodec<FriendlyByteBuf, MissionScreenPayload> STREAM_CODEC = StreamCodec.of(

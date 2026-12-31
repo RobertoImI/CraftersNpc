@@ -10,6 +10,7 @@ import org.crafterscr.craftersnpc.gift.NpcGiftData;
 import org.crafterscr.craftersnpc.mission.PlayerMissions.Progress;
 import org.crafterscr.craftersnpc.storage.NpcIdStorage;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -18,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ItemStack;
@@ -31,12 +33,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 /** Reglas de las misiones. Todo se decide en el servidor y se vuelve a comprobar en cada acción. */
 public final class MissionService {
     public enum AcceptResult {
         ACCEPTED, TOO_MANY, UNAVAILABLE
     }
+
+    /** Más lejos, la amistad espera: el premio de un nivel cae junto al NPC y se perdería. */
+    private static final double FRIENDSHIP_DISTANCE_SQR = 16.0D * 16.0D;
 
     private MissionService() {
     }
@@ -86,7 +92,7 @@ public final class MissionService {
     }
 
     private static boolean usesPlace(MissionObjective objective) {
-        return objective.type() == MissionObjective.Type.GO || objective.type() == MissionObjective.Type.KILL && objective.placeId() != 0;
+        return objective.type() == MissionObjective.Type.GO || objective.type().allowsPlace() && objective.placeId() != 0;
     }
 
     public static PlayerMissions missionsOf(ServerPlayer player) {
@@ -174,7 +180,7 @@ public final class MissionService {
             case TALK -> true;
             case DELIVER -> hasWholeDelivery(player, mission, objective);
             case CARRY -> MissionPackage.has(player, mission.id(), objective.id());
-            case GO, KILL -> false;
+            default -> false;
         };
     }
 
@@ -385,6 +391,62 @@ public final class MissionService {
         }
         /* Primero se marca como terminada: así ningún error puede dar la recompensa dos veces. */
         edit(player).complete(mission.id(), System.currentTimeMillis());
+        giveReward(player, mission);
+        FriendshipService.addPoints(npc, player, mission.friendship());
+        return true;
+    }
+
+    /** Paga las misiones que se cobran sin volver con nadie. Si el jugador murió, espera a que reaparezca. */
+    static void payFinished(ServerPlayer player) {
+        if (!player.isAlive()) {
+            return;
+        }
+        for (Progress progress : List.copyOf(missionsOf(player).active())) {
+            Mission mission = MissionStorage.get(player.getServer()).mission(progress.missionId());
+            if (mission != null && mission.paysInstantly() && isReady(mission, progress)) {
+                payNow(player, mission);
+            }
+        }
+    }
+
+    private static void payNow(ServerPlayer player, Mission mission) {
+        PlayerMissions missions = edit(player);
+        missions.complete(mission.id(), System.currentTimeMillis());
+        giveReward(player, mission);
+        String text = DialogueService.resolvePlaceholders(mission.textOrAutomatic(Mission.Text.FINISH), player);
+        tell(player, Component.literal("<" + npcName(player.getServer(), mission.giverId(), mission.giverName()) + "> " + text));
+        MissionScreens.showCompleted(player, mission);
+        if (mission.friendship() > 0) {
+            CnpcEntity giver = NpcRegistry.findById(player.getServer(), mission.giverId())
+                    .filter(npc -> npc.level() == player.level() && player.distanceToSqr(npc) <= FRIENDSHIP_DISTANCE_SQR).orElse(null);
+            if (giver != null) {
+                FriendshipService.addPoints(giver, player, mission.friendship());
+            } else {
+                missions.pendingFriendship().merge(mission.id(), mission.friendship(), Integer::sum);
+            }
+        }
+    }
+
+    /** Al hablar con un NPC se suma la amistad que el jugador ganó lejos de él. */
+    public static void givePendingFriendship(CnpcEntity npc, ServerPlayer player) {
+        if (missionsOf(player).pendingFriendship().isEmpty()) {
+            return;
+        }
+        int points = 0;
+        PlayerMissions missions = edit(player);
+        for (int missionId : List.copyOf(missions.pendingFriendship().keySet())) {
+            Mission mission = MissionStorage.get(player.getServer()).mission(missionId);
+            if (mission == null) {
+                missions.pendingFriendship().remove(missionId);
+            } else if (isNpc(npc, mission.giverId())) {
+                points += missions.pendingFriendship().remove(missionId);
+            }
+        }
+        FriendshipService.addPoints(npc, player, points);
+    }
+
+    /** Todo menos la amistad. */
+    private static void giveReward(ServerPlayer player, Mission mission) {
         MissionPackage.clear(player, mission);
         for (Mission.Reward reward : mission.rewards()) {
             int remaining = reward.amount();
@@ -397,10 +459,8 @@ public final class MissionService {
         if (mission.experience() > 0) {
             player.giveExperiencePoints(mission.experience());
         }
-        FriendshipService.addPoints(npc, player, mission.friendship());
         tell(player, Component.literal("\u2714 Misión completada: " + mission.name()));
         sound(player, SoundEvents.PLAYER_LEVELUP, 1.1F);
-        return true;
     }
 
     public static void abandon(ServerPlayer player, int missionId) {
@@ -472,12 +532,87 @@ public final class MissionService {
         if (victim == player || missionsOf(player).active().isEmpty()) {
             return;
         }
-        String mob = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
+        String mob = mobId(victim);
         boolean monster = victim.getType().getCategory() == MobCategory.MONSTER;
-        String dimension = victim.level().dimension().location().toString();
-        advanceAll(player, MissionObjective.Type.KILL, (objective, place) ->
-                (objective.mob().isEmpty() ? monster : objective.mob().equals(mob))
-                        && (objective.placeId() == 0 || place != null && place.contains(dimension, victim.getX(), victim.getY(), victim.getZ())));
+        advanceAll(player, MissionObjective.Type.KILL, 1, (objective, place) ->
+                (objective.mob().isEmpty() ? monster : objective.mob().equals(mob)) && isInPlace(objective, place, victim));
+    }
+
+    /**
+     * Domó, crió o esquiló un animal.
+     *
+     * @param animals los que cuentan: al criar, los padres y la cría
+     */
+    static void onAnimal(ServerPlayer player, MissionObjective.Type type, List<? extends Entity> animals) {
+        if (missionsOf(player).active().isEmpty() || animals.isEmpty()) {
+            return;
+        }
+        List<String> mobs = animals.stream().map(MissionService::mobId).toList();
+        advanceAll(player, type, 1, (objective, place) ->
+                (objective.mob().isEmpty() || mobs.contains(objective.mob())) && isInPlace(objective, place, animals.get(0)));
+    }
+
+    /** Fabricó, cocinó, pescó o consumió algo. */
+    static void onItem(ServerPlayer player, MissionObjective.Type type, ItemStack stack, int amount) {
+        if (amount <= 0 || stack.isEmpty() || missionsOf(player).active().isEmpty()) {
+            return;
+        }
+        advanceAll(player, type, amount, (objective, place) ->
+                (objective.item().isEmpty() ? objective.type().accepts(stack) : objective.item().accepts(stack)) && isInPlace(objective, place, player));
+    }
+
+    /** Rompió, colocó o usó un bloque. */
+    static void onBlock(ServerPlayer player, MissionObjective.Type type, BlockPos pos, Predicate<MissionItem> matches) {
+        if (missionsOf(player).active().isEmpty()) {
+            return;
+        }
+        String dimension = player.level().dimension().location().toString();
+        advanceAll(player, type, 1, (objective, place) -> isInPlace(objective, place, dimension, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D)
+                && matches.test(objective.item()));
+    }
+
+    /** Quitó un bloque puesto por un jugador: se resta, para no cumplirlo poniendo y quitando el mismo. */
+    static void onPlacedRemoved(ServerPlayer player, BlockPos pos, ItemStack block) {
+        MissionStorage storage = MissionStorage.get(player.getServer());
+        String dimension = player.level().dimension().location().toString();
+        for (Progress progress : missionsOf(player).active()) {
+            Mission mission = storage.mission(progress.missionId());
+            if (mission == null) {
+                continue;
+            }
+            for (MissionObjective objective : progress.currentObjectives(mission)) {
+                if (objective.type() == MissionObjective.Type.PLACE && progress.count(objective) > 0 && objective.item().accepts(block)
+                        && isInPlace(objective, storage.place(objective.placeId()), dimension, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D)) {
+                    progress.add(objective, -1);
+                    MissionProgressStorage.get(player.getServer()).setDirty();
+                    showCount(player, mission, objective, progress.count(objective));
+                }
+            }
+        }
+    }
+
+    /** Si alguna misión pide romper o colocar este bloque, y hay que recordar quién lo puso. */
+    static boolean isTrackedBlock(MinecraftServer server, ItemStack block) {
+        for (Mission mission : MissionStorage.get(server).missions()) {
+            for (MissionObjective objective : mission.objectives()) {
+                if ((objective.type() == MissionObjective.Type.BREAK || objective.type() == MissionObjective.Type.PLACE) && objective.item().accepts(block)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static String mobId(Entity entity) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+    }
+
+    private static boolean isInPlace(MissionObjective objective, MissionPlace place, Entity entity) {
+        return isInPlace(objective, place, entity.level().dimension().location().toString(), entity.getX(), entity.getY(), entity.getZ());
+    }
+
+    private static boolean isInPlace(MissionObjective objective, MissionPlace place, String dimension, double x, double y, double z) {
+        return objective.placeId() == 0 || place != null && place.contains(dimension, x, y, z);
     }
 
     /** Comprueba si el jugador está dentro de algún lugar al que tenía que ir. */
@@ -486,11 +621,11 @@ public final class MissionService {
             return;
         }
         String dimension = player.level().dimension().location().toString();
-        advanceAll(player, MissionObjective.Type.GO, (objective, place) ->
+        advanceAll(player, MissionObjective.Type.GO, 1, (objective, place) ->
                 place != null && place.contains(dimension, player.getX(), player.getY(), player.getZ()));
     }
 
-    private static void advanceAll(ServerPlayer player, MissionObjective.Type type, BiPredicate<MissionObjective, MissionPlace> matches) {
+    private static void advanceAll(ServerPlayer player, MissionObjective.Type type, int amount, BiPredicate<MissionObjective, MissionPlace> matches) {
         MissionStorage storage = MissionStorage.get(player.getServer());
         for (Progress progress : List.copyOf(missionsOf(player).active())) {
             Mission mission = storage.mission(progress.missionId());
@@ -499,7 +634,7 @@ public final class MissionService {
             }
             for (MissionObjective objective : progress.currentObjectives(mission)) {
                 if (objective.type() == type && !progress.isDone(objective) && matches.test(objective, storage.place(objective.placeId()))) {
-                    advance(player, mission, progress, objective, 1);
+                    advance(player, mission, progress, objective, amount);
                 }
             }
         }
@@ -524,7 +659,7 @@ public final class MissionService {
                     tell(player, Component.literal(mission.name() + " > ").append(describe(player.getServer(), nextObjective)));
                 }
             }
-        } else if (!objective.type().usesNpc() || !objective.npcId().equalsIgnoreCase(mission.closerId())) {
+        } else if (!mission.paysInstantly() && (!objective.type().usesNpc() || !objective.npcId().equalsIgnoreCase(mission.closerId()))) {
             tell(player, Component.literal(mission.name() + " > Vuelve con "
                     + npcName(player.getServer(), mission.closerId(), mission.closerName()) + " por tu recompensa."));
         }

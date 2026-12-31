@@ -5,6 +5,7 @@ import org.crafterscr.craftersnpc.mission.MissionItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /** Selector de ítems por icono, con buscador. Puede elegir uno o varios, e incluir grupos (tags). */
 class ItemPickerScreen extends Screen {
@@ -45,6 +47,7 @@ class ItemPickerScreen extends Screen {
     private String query = "";
     private Consumer<ItemStack> onPickStack;
     private Consumer<MissionItem> onPickMissionItem;
+    private Runnable showMore;
     private int scrollRow;
     private int left;
     private int top;
@@ -80,6 +83,23 @@ class ItemPickerScreen extends Screen {
         screen.loadExactInventory();
         if (allowGroups) {
             screen.loadGroups();
+        }
+        return screen;
+    }
+
+    /**
+     * Como missionItem, pero solo con lo que cumple la condición.
+     *
+     * @param wider condición menos exigente para el botón "Ver más", por si otro mod consigue algo de una
+     *              forma que no se puede detectar; null para no mostrar el botón
+     */
+    static ItemPickerScreen missionItem(Screen parent, String title, Predicate<ItemStack> condition, Predicate<ItemStack> wider, Consumer<MissionItem> onPick) {
+        ItemPickerScreen screen = missionItem(parent, title, true, onPick);
+        screen.items.removeIf(entry -> !condition.test(entry.icon()));
+        screen.inventory.removeIf(entry -> !condition.test(entry.icon()));
+        screen.groups.removeIf(entry -> !MissionItem.of(entry.key()).isAllOf(condition));
+        if (wider != null) {
+            screen.showMore = () -> Minecraft.getInstance().setScreen(missionItem(parent, title, wider, null, onPick));
         }
         return screen;
     }
@@ -180,6 +200,11 @@ class ItemPickerScreen extends Screen {
         if (multiple) {
             addRenderableWidget(new FlatButton(left + panelWidth - 168, footerY, 78, 17, "Listo", true, button -> finish()));
         }
+        if (showMore != null) {
+            FlatButton more = new FlatButton(left + panelWidth - 168, footerY, 78, 17, "¿Falta algo?", false, button -> showMore.run());
+            more.setTooltip(Tooltip.create(Component.literal("Muestra también lo que no parece posible, por si un mod lo consigue de otra forma.")));
+            addRenderableWidget(more);
+        }
         addRenderableWidget(new FlatButton(left + panelWidth - 86, footerY, 78, 17, "Volver", false, button -> onClose()));
         refresh();
     }
@@ -274,7 +299,7 @@ class ItemPickerScreen extends Screen {
         }
         renderScrollbar(graphics);
         if (visible.isEmpty()) {
-            NpcUiTheme.label(graphics, font, filter == Filter.INVENTORY && query.isBlank() ? "Tu inventario está vacío." : "No hay resultados.", gridX + 4, gridY + 5);
+            NpcUiTheme.label(graphics, font, filter == Filter.INVENTORY && query.isBlank() ? "No llevas nada que se pueda elegir." : "No hay resultados.", gridX + 4, gridY + 5);
         }
 
         String hint = multiple ? selected.size() + " elegidos (clic marca)" : "Haz clic en un ítem.";

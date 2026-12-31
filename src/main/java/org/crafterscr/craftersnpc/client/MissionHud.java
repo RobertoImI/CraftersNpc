@@ -69,8 +69,13 @@ public final class MissionHud {
      * @param extra contador o distancia, al lado de la primera línea
      * @param bar avance de 0 a 1, o negativo si no lleva barra
      * @param angle hacia dónde apunta la flecha en grados, o null si no se sabe
+     * @param objective objetivo del que trata, o null; si es de un mob se dibuja ese mob
      */
-    private record Row(Kind kind, List<String> text, String extra, int color, ItemStack icon, String barKey, float bar, Float angle) {
+    private record Row(Kind kind, List<String> text, String extra, int color, ItemStack icon, String barKey, float bar, Float angle, MissionObjective objective) {
+        private Row(Kind kind, List<String> text, String extra, int color, ItemStack icon, String barKey, float bar, Float angle) {
+            this(kind, text, extra, color, icon, barKey, bar, angle, null);
+        }
+
         private int height() {
             int lines = (text.size() - 1) * LINE;
             return switch (kind) {
@@ -126,6 +131,7 @@ public final class MissionHud {
         HIGHLIGHT_UNTIL.clear();
         BARS.clear();
         MissionMarks.clear();
+        MobPortraits.clear();
     }
 
     static void onRenderGui(RenderGuiEvent.Post event) {
@@ -221,7 +227,9 @@ public final class MissionHud {
                 graphics.pose().pushPose();
                 graphics.pose().translate(columnX + 2, y, 0.0F);
                 graphics.pose().scale(0.8F, 0.8F, 1.0F);
-                graphics.renderItem(row.icon(), 0, 0);
+                if (row.objective() == null || !MissionGoals.drawMob(graphics, row.objective(), 0, 0)) {
+                    graphics.renderItem(row.icon(), 0, 0);
+                }
                 graphics.pose().popPose();
             }
             case GUIDE -> {
@@ -375,21 +383,21 @@ public final class MissionHud {
         MissionObjective objective = goal.objective();
         String counter = MissionGoals.counter(goal);
         return new Row(Kind.ITEM, TextLines.wrap(font, MissionGoals.title(goal), maxWidth - font.width(counter) - 6), counter, goal.isCollected() ? GREEN : WHITE,
-                MissionGoals.icon(objective), missionId + "/" + objective.id(), withBar && objective.required() > 1 ? (float) goal.count() / objective.required() : -1.0F, null);
+                MissionGoals.icon(objective), missionId + "/" + objective.id(), withBar && objective.required() > 1 ? (float) goal.count() / objective.required() : -1.0F, null, objective);
     }
 
     /** @param target misión con el destino, o null si la flecha es de otro objetivo */
     private static void addGoal(List<Row> rows, Font font, int maxWidth, int missionId, MissionCard.Goal goal, Entry target) {
         MissionObjective objective = goal.objective();
-        boolean usesItem = objective.type() == MissionObjective.Type.CARRY || objective.type() == MissionObjective.Type.KILL;
+        boolean usesItem = objective.type() == MissionObjective.Type.CARRY || objective.type().allowsPlace();
         if (usesItem) {
             rows.add(item(font, maxWidth, missionId, goal, true));
         }
         String guide = switch (objective.type()) {
             case DELIVER -> "";
             case CARRY -> "Ve con " + objective.npcName();
-            case KILL -> goal.placeName().isBlank() ? "" : "En " + goal.placeName();
             case TALK, GO -> MissionGoals.title(goal);
+            default -> goal.placeName().isBlank() ? "" : "En " + goal.placeName();
         };
         if (!guide.isEmpty()) {
             rows.add(guide(font, maxWidth, guide, target));
