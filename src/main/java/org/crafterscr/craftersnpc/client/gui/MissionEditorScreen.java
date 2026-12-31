@@ -1,8 +1,10 @@
 package org.crafterscr.craftersnpc.client.gui;
 
+import org.crafterscr.craftersnpc.friendship.FriendshipLevel;
 import org.crafterscr.craftersnpc.mission.Mission;
 import org.crafterscr.craftersnpc.mission.MissionObjective;
 import org.crafterscr.craftersnpc.mission.MissionObjective.Type;
+import org.crafterscr.craftersnpc.mission.MissionRules;
 import org.crafterscr.craftersnpc.mission.MissionText;
 import org.crafterscr.craftersnpc.network.MissionEditPayload;
 
@@ -22,13 +24,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Editor de una misión, en cuatro pestañas. Cada objetivo solo muestra las opciones que usa. */
+/** Editor de una misión, en cinco pestañas. Cada objetivo solo muestra las opciones que usa. */
 public class MissionEditorScreen extends PanelScreen {
     private static final int LIST_ROW = 18;
     private static final int LABEL_WIDTH = 50;
+    private static final int RULES_LABEL_WIDTH = 66;
+    private static final int RULES_ROW = 22;
 
     private enum Tab {
-        GENERAL("General"), OBJECTIVES("Objetivos"), TEXTS("Textos"), REWARDS("Recompensa");
+        GENERAL("General"), OBJECTIVES("Objetivos"), TEXTS("Textos"), REWARDS("Recompensa"), RULES("Reglas");
 
         private final String label;
 
@@ -102,9 +106,15 @@ public class MissionEditorScreen extends PanelScreen {
         toggle.setTooltip(tooltip("Apagada no se ofrece a nadie nuevo. Quien ya la tiene puede terminarla."));
         addRenderableWidget(toggle);
 
+        /* En ventanas pequeñas las pestañas se estrechan para que quepan todas. */
+        int labels = 0;
+        for (Tab option : Tab.values()) {
+            labels += font.width(option.label) + 3;
+        }
+        int padding = Math.max(4, Math.min(14, (contentWidth - labels) / Tab.values().length));
         int x = contentX;
         for (Tab option : Tab.values()) {
-            int buttonWidth = font.width(option.label) + 14;
+            int buttonWidth = font.width(option.label) + padding;
             addRenderableWidget(new FlatButton(x, contentY - 3, buttonWidth, 16, option.label, option == tab, button -> {
                 tab = option;
                 scroll = 0;
@@ -117,6 +127,7 @@ public class MissionEditorScreen extends PanelScreen {
             case OBJECTIVES -> buildObjectives();
             case TEXTS -> buildTexts();
             case REWARDS -> buildRewards();
+            case RULES -> buildRules();
         }
     }
 
@@ -144,7 +155,8 @@ public class MissionEditorScreen extends PanelScreen {
 
     private void buildGeneral() {
         int y = bodyY();
-        textBox(controlsX() + 22, y + 1, right() - controlsX() - 22, mission.name(), Mission.MAX_NAME_LENGTH, "Nombre de la misión", mission::setName);
+        textBox(controlsX() + 22, y + 1, right() - controlsX() - 22, mission.name(), Mission.MAX_NAME_LENGTH, "Ej. La carta secreta", mission::setName)
+                .setTooltip(tooltip("El título que ve el jugador, en amarillo, en la conversación, el diario y la pantalla."));
         choiceButton(y + 24, Math.min(170, right() - controlsX()), mission.giverName(), "Elegir NPC...", () ->
                 MissionChoices.pickNpc(this, library, "¿Quién da la misión?", mission.giverId(), npc -> mission.setGiver(npc.id(), npc.name())));
         int textY = y + 58;
@@ -296,6 +308,57 @@ public class MissionEditorScreen extends PanelScreen {
         numberBox(contentX + 66, y + 20, 44, mission.friendship(), Mission.MAX_FRIENDSHIP, "Amistad", mission::setFriendship);
     }
 
+    private int rulesX() {
+        return contentX + RULES_LABEL_WIDTH;
+    }
+
+    private int rulesY(int row) {
+        /* La primera fila lleva debajo su explicación. */
+        return bodyY() + row * RULES_ROW + (row > 0 ? 10 : 0);
+    }
+
+    private void buildRules() {
+        MissionRules rules = mission.rules();
+        int x = rulesX();
+        cycleButton(x, rulesY(0), 112, rules.repeat().displayName(), rules.repeat() != MissionRules.Repeat.ONCE,
+                () -> rules.setRepeat(next(MissionRules.Repeat.values(), rules.repeat())), "Cuántas veces puede hacerla el mismo jugador.");
+        if (rules.repeat() == MissionRules.Repeat.INTERVAL) {
+            numberBox(x + 116, rulesY(0), 32, rules.waitAmount(), MissionRules.MAX_WAIT, "Espera", rules::setWaitAmount);
+            cycleButton(x + 151, rulesY(0), 52, rules.waitUnit().displayName(), false,
+                    () -> rules.setWaitUnit(next(MissionRules.WaitUnit.values(), rules.waitUnit())), "Cambia entre minutos, horas y días.");
+        }
+
+        int previous = rules.requiredMission();
+        String previousName = previous == 0 ? "Ninguna" : library.missionName(previous);
+        int previousWidth = Math.min(200, right() - x);
+        FlatButton after = new FlatButton(x, rulesY(1), previousWidth, 16, shorten(previousName.isEmpty() ? "Misión borrada" : previousName, previousWidth - 8), previous != 0,
+                button -> MissionChoices.pickPrevious(this, library, mission.id(), previous, rules::setRequiredMission));
+        after.setTooltip(tooltip("Se ofrece solo a quien ya terminó esa misión. Así se hacen las cadenas."));
+        addRenderableWidget(after);
+
+        FriendshipLevel level = rules.requiredLevel();
+        cycleButton(x, rulesY(2), 90, level == FriendshipLevel.STRANGER ? "Cualquiera" : level.displayName(), level != FriendshipLevel.STRANGER,
+                () -> rules.setRequiredLevel(next(FriendshipLevel.values(), level)), "Amistad mínima con quien la da. Si ese NPC no usa amistad, no se pide.");
+
+        numberBox(x, rulesY(3), 36, rules.timeLimit(), MissionRules.MAX_MINUTES, "Minutos", rules::setTimeLimit);
+
+        cycleButton(x, rulesY(4), 110, rules.failsOnDeath() ? "Falla la misión" : "No pasa nada", rules.failsOnDeath(),
+                () -> rules.setFailOnDeath(!rules.failsOnDeath()), "Si falla, puede volver a pedirla enseguida.");
+    }
+
+    private void cycleButton(int x, int y, int buttonWidth, String label, boolean highlighted, Runnable onClick, String help) {
+        FlatButton button = new FlatButton(x, y, buttonWidth, 16, label, highlighted, pressed -> {
+            onClick.run();
+            rebuild();
+        });
+        button.setTooltip(tooltip(help));
+        addRenderableWidget(button);
+    }
+
+    private static <T extends Enum<T>> T next(T[] values, T current) {
+        return values[(current.ordinal() + 1) % values.length];
+    }
+
     private int rewardX(int index) {
         return contentX + index % 4 * 72;
     }
@@ -314,6 +377,7 @@ public class MissionEditorScreen extends PanelScreen {
             case OBJECTIVES -> renderObjectives(graphics, mouseX, mouseY);
             case TEXTS -> renderTexts(graphics, mouseX, mouseY);
             case REWARDS -> renderRewards(graphics, mouseX, mouseY);
+            case RULES -> renderRules(graphics);
         }
     }
 
@@ -477,6 +541,20 @@ public class MissionEditorScreen extends PanelScreen {
             graphics.drawString(font, line, contentX, lineY, NpcUiTheme.TEXT, false);
             lineY += 10;
         }
+    }
+
+    private void renderRules(GuiGraphics graphics) {
+        MissionRules rules = mission.rules();
+        String[] labels = {"Se repite", "Después de", "Amistad", "Tiempo", "Si muere"};
+        for (int row = 0; row < labels.length; row++) {
+            NpcUiTheme.label(graphics, font, labels[row], contentX, rulesY(row) + 4);
+        }
+        NpcUiTheme.label(graphics, font, shorten(rules.repeat().help(), contentWidth), contentX, rulesY(0) + 20);
+        if (rules.requiredLevel() != FriendshipLevel.STRANGER) {
+            String giver = mission.giverName().isBlank() ? "quien la da" : mission.giverName();
+            NpcUiTheme.label(graphics, font, shorten("o más, con " + giver, right() - rulesX() - 95), rulesX() + 95, rulesY(2) + 4);
+        }
+        NpcUiTheme.label(graphics, font, shorten("minutos para hacerla (0 = sin límite)", right() - rulesX() - 41), rulesX() + 41, rulesY(3) + 4);
     }
 
     private void itemSlot(GuiGraphics graphics, int x, int y, ItemStack stack, boolean missing, int mouseX, int mouseY, Runnable onClick) {

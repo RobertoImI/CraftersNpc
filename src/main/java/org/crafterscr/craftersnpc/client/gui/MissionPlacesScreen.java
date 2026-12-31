@@ -267,6 +267,10 @@ class MissionPlacesScreen extends PanelScreen {
             onPick.accept(place().id());
         }
         Minecraft.getInstance().setScreen(parent);
+        if (parent instanceof MissionListScreen) {
+            /* Crear o borrar un lugar puede completar o dejar incompleta alguna misión de la lista. */
+            PacketDistributor.sendToServer(new MissionEditPayload(MissionEditPayload.OPEN_LIST, 0));
+        }
     }
 
     @Override

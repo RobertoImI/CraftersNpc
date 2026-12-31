@@ -15,6 +15,10 @@ final class MissionLibrary {
     record Npc(String id, String name, boolean loaded) {
     }
 
+    record NamedMission(int id, String name) {
+    }
+
+    private final List<NamedMission> missions = new ArrayList<>();
     private final List<Npc> npcs = new ArrayList<>();
     private final List<MissionPlace> places = new ArrayList<>();
 
@@ -23,9 +27,21 @@ final class MissionLibrary {
             CompoundTag tag = (CompoundTag) value;
             npcs.add(new Npc(tag.getString("Id"), tag.getString("Name"), tag.getBoolean("Loaded")));
         }
+        for (Tag value : data.getList("MissionNames", Tag.TAG_COMPOUND)) {
+            missions.add(new NamedMission(((CompoundTag) value).getInt("Id"), ((CompoundTag) value).getString("Name")));
+        }
         for (Tag value : data.getList("Places", Tag.TAG_COMPOUND)) {
             places.add(MissionPlace.load((CompoundTag) value));
         }
+    }
+
+    List<NamedMission> missions() {
+        return missions;
+    }
+
+    /** Vacío si la misión ya no existe. */
+    String missionName(int id) {
+        return missions.stream().filter(mission -> mission.id() == id).map(NamedMission::name).findFirst().orElse("");
     }
 
     List<Npc> npcs() {

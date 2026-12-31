@@ -199,7 +199,7 @@ public class MissionJournalScreen extends PanelScreen {
         NpcUiTheme.label(graphics, font, shorten(card.giverName() + step, detailWidth()), x, y);
         y += 14;
 
-        int fixed = (card.state() == MissionCard.State.ACTIVE ? view.goalsHeight() + 6 : card.state() == MissionCard.State.READY ? 26 : 0) + view.rewardsHeight();
+        int fixed = (card.state() == MissionCard.State.ACTIVE ? view.goalsHeight() + 6 : card.state() == MissionCard.State.READY ? 26 : 0) + view.rulesHeight() + view.rewardsHeight();
         int lines = Math.max(1, (bottom - y - fixed - 6) / 10);
         for (String line : NpcUiTheme.wrap(font, card.text(), detailWidth(), lines)) {
             graphics.drawString(font, line, x, y, NpcUiTheme.TEXT, false);
@@ -214,6 +214,7 @@ public class MissionJournalScreen extends PanelScreen {
                 y += 10;
             }
         }
+        view.renderRules(graphics, x, bottom - view.rewardsHeight() - view.rulesHeight());
         view.renderRewards(graphics, x, bottom - 18, mouseX, mouseY);
     }
 

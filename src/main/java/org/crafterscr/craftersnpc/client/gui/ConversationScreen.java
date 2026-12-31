@@ -93,7 +93,7 @@ public class ConversationScreen extends Screen {
     }
 
     private int cardHeight() {
-        return card == null ? 0 : 20 + cardView.goalsHeight() + (showsRewards() ? cardView.rewardsHeight() + 2 : 0);
+        return card == null ? 0 : 20 + cardView.goalsHeight() + cardView.rulesHeight() + (showsRewards() ? cardView.rewardsHeight() + 2 : 0);
     }
 
     private CnpcEntity npc() {
@@ -183,8 +183,9 @@ public class ConversationScreen extends Screen {
         graphics.fill(textX, y, textX + 2, y + cardHeight() - 2, MissionCardView.GOLD);
         graphics.drawString(font, font.plainSubstrByWidth(card.name(), textWidth - 12), textX + 7, y + 4, MissionCardView.GOLD, false);
         cardView.renderGoals(graphics, textX + 7, y + 16, mouseX, mouseY);
+        cardView.renderRules(graphics, textX + 7, y + 16 + cardView.goalsHeight());
         if (showsRewards()) {
-            cardView.renderRewards(graphics, textX + 7, y + 16 + cardView.goalsHeight(), mouseX, mouseY);
+            cardView.renderRewards(graphics, textX + 7, y + 16 + cardView.goalsHeight() + cardView.rulesHeight(), mouseX, mouseY);
         }
     }
 

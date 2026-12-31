@@ -12,6 +12,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -110,6 +113,7 @@ public final class NpcPresetStorage {
         root.add("schedule", schedule(npc.getSchedule()));
         root.add("nightRefuges", route(npc.getPresetNightRefugePoints()));
         root.add("social", npc.socialConfigForPreset());
+        root.addProperty("extras", npc.presetExtras().toString());
         return root;
     }
 
@@ -123,6 +127,7 @@ public final class NpcPresetStorage {
                 readDialogues(root.getAsJsonArray("dialogues")), readRoute(root.getAsJsonArray("route"), MAX_ROUTE_POINTS),
                 readSchedule(root.getAsJsonArray("schedule")), readRoute(root.getAsJsonArray("nightRefuges"), MAX_NIGHT_REFUGES),
                 root.has("social") && root.get("social").isJsonObject() ? root.getAsJsonObject("social") : new JsonObject());
+        npc.applyPresetExtras(readExtras(root));
     }
 
     /** Comprueba los límites de rutas antes de crear nada en el mundo. */
@@ -168,6 +173,20 @@ public final class NpcPresetStorage {
         readSchedule(array(root, "schedule"));
         if (!root.has("social") || !root.get("social").isJsonObject()) {
             throw new IllegalArgumentException("Falta objeto social.");
+        }
+        readExtras(root);
+    }
+
+    /** Regalos, conversación, tienda y demás, en el formato de datos del juego. Vacío en presets antiguos. */
+    private static CompoundTag readExtras(JsonObject root) {
+        String extras = optionalString(root, "extras");
+        if (extras.isBlank()) {
+            return new CompoundTag();
+        }
+        try {
+            return TagParser.parseTag(extras);
+        } catch (CommandSyntaxException exception) {
+            throw new IllegalArgumentException("Los datos \"extras\" del preset están dañados.");
         }
     }
 

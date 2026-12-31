@@ -98,6 +98,18 @@ final class MissionChoices {
                 .withButton("Editar lugares", () -> open(new MissionPlacesScreen(parent, library, false, null))));
     }
 
+    /** @param editedId misión que se está editando, que no puede ir después de sí misma */
+    static void pickPrevious(Screen parent, MissionLibrary library, int editedId, int currentId, IntConsumer onPick) {
+        List<SearchListScreen.Entry> entries = new ArrayList<>();
+        entries.add(new SearchListScreen.Entry(new ItemStack(Items.LIME_DYE), "Ninguna", "Se ofrece desde el principio", currentId == 0, () -> onPick.accept(0)));
+        for (MissionLibrary.NamedMission mission : library.missions()) {
+            if (mission.id() != editedId) {
+                entries.add(new SearchListScreen.Entry(new ItemStack(Items.WRITABLE_BOOK), mission.name(), "", mission.id() == currentId, () -> onPick.accept(mission.id())));
+            }
+        }
+        open(new SearchListScreen(parent, "¿Qué misión va antes?", "", entries));
+    }
+
     /** Elige cuándo aparece una respuesta de conversación, según el avance de una misión. */
     static void pickCondition(Screen parent, ListTag missions, NpcConversation.Option option) {
         List<SearchListScreen.Entry> entries = new ArrayList<>();

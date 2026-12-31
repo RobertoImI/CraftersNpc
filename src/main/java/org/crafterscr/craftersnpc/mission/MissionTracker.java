@@ -42,7 +42,7 @@ public final class MissionTracker {
         for (int id : missions.pinned()) {
             Mission mission = storage.mission(id);
             if (mission != null) {
-                list.add(entry(player, mission, missions.progress(id)));
+                list.add(entry(player, mission));
             }
         }
         CompoundTag data = new CompoundTag();
@@ -67,11 +67,9 @@ public final class MissionTracker {
             progress.currentObjectives(mission).forEach(objective -> markIfReady(marks, player, mission, objective.npcId()));
         }
         for (Mission mission : storage.missions()) {
-            if (!mission.isEnabled() || missions.isActive(mission.id()) || missions.isCompleted(mission.id())) {
-                continue;
-            }
-            CnpcEntity giver = nearby(player, mission.giverId());
-            if (giver != null && !marks.containsKey(giver.getId()) && MissionService.problem(player.getServer(), mission).isEmpty()) {
+            CnpcEntity giver = mission.isEnabled() ? nearby(player, mission.giverId()) : null;
+            if (giver != null && !marks.containsKey(giver.getId()) && MissionService.canStart(giver, player, missions, mission)
+                    && MissionService.problem(player.getServer(), mission).isEmpty()) {
                 marks.put(giver.getId(), false);
             }
         }
@@ -98,7 +96,7 @@ public final class MissionTracker {
                 .orElse(null);
     }
 
-    private static CompoundTag entry(ServerPlayer player, Mission mission, Progress progress) {
+    private static CompoundTag entry(ServerPlayer player, Mission mission) {
         MissionCard card = MissionService.activeCard(player, mission);
         CompoundTag tag = card.save(player.registryAccess());
         /* El texto largo solo hace falta en el diario. */

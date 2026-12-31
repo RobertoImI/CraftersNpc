@@ -27,6 +27,9 @@ public final class PlayerMissions {
         /** Lo que llevaba encima la última vez, para avisar solo cuando cambia. No se guarda. */
         private final Map<Integer, Integer> lastCarried = new HashMap<>();
 
+        /** Ticks jugados desde que la aceptó; no corre si se desconecta. */
+        private int elapsedTicks;
+
         private Progress(int missionId) {
             this.missionId = missionId;
         }
@@ -41,6 +44,15 @@ public final class PlayerMissions {
 
         public boolean isDone(MissionObjective objective) {
             return count(objective) >= objective.required();
+        }
+
+        void addTime(int ticks) {
+            elapsedTicks += ticks;
+        }
+
+        /** Segundos que faltan, sin bajar de 0. Solo tiene sentido si la misión tiene tiempo límite. */
+        int remainingSeconds(MissionRules rules) {
+            return Math.max(0, (rules.timeLimit() * 60 * 20 - elapsedTicks + 19) / 20);
         }
 
         void add(MissionObjective objective, int amount) {
@@ -83,6 +95,8 @@ public final class PlayerMissions {
 
     private final Map<Integer, Progress> active = new LinkedHashMap<>();
     private final Map<Integer, Integer> completed = new LinkedHashMap<>();
+    /** Momento real en que terminó cada una por última vez. */
+    private final Map<Integer, Long> completedAt = new HashMap<>();
     private final Set<Integer> pinned = new LinkedHashSet<>();
 
     public Collection<Progress> active() {
@@ -99,6 +113,11 @@ public final class PlayerMissions {
 
     public boolean isCompleted(int missionId) {
         return completed.containsKey(missionId);
+    }
+
+    /** 0 si se terminó antes de que se guardara la fecha. */
+    public long completedAt(int missionId) {
+        return completedAt.getOrDefault(missionId, 0L);
     }
 
     public Set<Integer> completed() {
@@ -142,15 +161,17 @@ public final class PlayerMissions {
         active.remove(missionId);
     }
 
-    void complete(int missionId) {
+    void complete(int missionId, long now) {
         unpin(missionId);
         active.remove(missionId);
         completed.merge(missionId, 1, Integer::sum);
+        completedAt.put(missionId, now);
     }
 
     /** Olvida una misión, para poder hacerla otra vez. */
     boolean reset(int missionId) {
         unpin(missionId);
+        completedAt.remove(missionId);
         boolean wasActive = active.remove(missionId) != null;
         return completed.remove(missionId) != null || wasActive;
     }
@@ -170,10 +191,15 @@ public final class PlayerMissions {
             ListTag packages = new ListTag();
             progress.packagesGiven.forEach(objective -> packages.add(pair(objective, 1)));
             tag.put("Packages", packages);
+            tag.putInt("Elapsed", progress.elapsedTicks);
             activeTag.add(tag);
         }
         ListTag completedTag = new ListTag();
-        completed.forEach((mission, times) -> completedTag.add(pair(mission, times)));
+        completed.forEach((mission, times) -> {
+            CompoundTag entry = pair(mission, times);
+            entry.putLong("At", completedAt(mission));
+            completedTag.add(entry);
+        });
         CompoundTag tag = new CompoundTag();
         tag.put("Active", activeTag);
         tag.put("Completed", completedTag);
@@ -188,6 +214,7 @@ public final class PlayerMissions {
         for (Tag value : tag.getList("Active", Tag.TAG_COMPOUND)) {
             CompoundTag progressTag = (CompoundTag) value;
             Progress progress = missions.start(progressTag.getInt("Mission"));
+            progress.elapsedTicks = progressTag.getInt("Elapsed");
             for (Tag count : progressTag.getList("Counts", Tag.TAG_COMPOUND)) {
                 progress.counts.put(((CompoundTag) count).getInt("Id"), ((CompoundTag) count).getInt("Value"));
             }
@@ -204,6 +231,7 @@ public final class PlayerMissions {
         }
         for (Tag value : tag.getList("Completed", Tag.TAG_COMPOUND)) {
             missions.completed.put(((CompoundTag) value).getInt("Id"), ((CompoundTag) value).getInt("Value"));
+            missions.completedAt.put(((CompoundTag) value).getInt("Id"), ((CompoundTag) value).getLong("At"));
         }
         return missions;
     }

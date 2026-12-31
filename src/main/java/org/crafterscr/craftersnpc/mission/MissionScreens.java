@@ -84,6 +84,7 @@ public final class MissionScreens {
         CompoundTag data = new CompoundTag();
         data.put("Npcs", npcs);
         data.put("Places", places);
+        data.put("MissionNames", names(server));
         return data;
     }
 

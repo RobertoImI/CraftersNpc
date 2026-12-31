@@ -4,7 +4,9 @@ import org.crafterscr.craftersnpc.Config;
 import org.crafterscr.craftersnpc.dialogue.DialogueService;
 import org.crafterscr.craftersnpc.entity.CnpcEntity;
 import org.crafterscr.craftersnpc.entity.NpcRegistry;
+import org.crafterscr.craftersnpc.friendship.FriendshipLevel;
 import org.crafterscr.craftersnpc.friendship.FriendshipService;
+import org.crafterscr.craftersnpc.gift.NpcGiftData;
 import org.crafterscr.craftersnpc.mission.PlayerMissions.Progress;
 import org.crafterscr.craftersnpc.storage.NpcIdStorage;
 
@@ -20,11 +22,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ItemStack;
 
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiPredicate;
 
 /** Reglas de las misiones. Todo se decide en el servidor y se vuelve a comprobar en cada acción. */
@@ -48,6 +53,10 @@ public final class MissionService {
             return "Ya no existe el NPC que la da (" + mission.giverId() + ").";
         }
         MissionStorage storage = MissionStorage.get(server);
+        String chain = chainProblem(storage, mission);
+        if (!chain.isEmpty()) {
+            return chain;
+        }
         for (int index = 0; index < mission.objectives().size(); index++) {
             MissionObjective objective = mission.objectives().get(index);
             if (objective.type().usesNpc() && NpcIdStorage.get(server).ownerOf(objective.npcId()) == null) {
@@ -56,6 +65,22 @@ public final class MissionService {
             if (usesPlace(objective) && storage.place(objective.placeId()) == null) {
                 return "Objetivo " + (index + 1) + ": ya no existe ese lugar.";
             }
+        }
+        return "";
+    }
+
+    /** Una cadena que apunta a una misión borrada, o que da la vuelta, nunca se podría empezar. */
+    private static String chainProblem(MissionStorage storage, Mission mission) {
+        Set<Integer> visited = new HashSet<>();
+        for (Mission current = mission; current.rules().requiredMission() != 0; ) {
+            if (!visited.add(current.id())) {
+                return "Reglas: hay misiones que se piden una a la otra.";
+            }
+            Mission previous = storage.mission(current.rules().requiredMission());
+            if (previous == null) {
+                return current == mission ? "Reglas: ya no existe la misión que va antes." : "";
+            }
+            current = previous;
         }
         return "";
     }
@@ -73,12 +98,38 @@ public final class MissionService {
         PlayerMissions missions = missionsOf(player);
         List<Mission> offers = new ArrayList<>();
         for (Mission mission : MissionStorage.get(player.getServer()).missions()) {
-            if (mission.isEnabled() && isNpc(npc, mission.giverId()) && !missions.isActive(mission.id())
-                    && !missions.isCompleted(mission.id()) && problem(player.getServer(), mission).isEmpty()) {
+            if (isNpc(npc, mission.giverId()) && canStart(npc, player, missions, mission) && problem(player.getServer(), mission).isEmpty()) {
                 offers.add(mission);
             }
         }
         return offers;
+    }
+
+    /** Si las reglas permiten que el jugador la empiece ahora. No mira si está bien configurada. */
+    static boolean canStart(CnpcEntity giver, ServerPlayer player, PlayerMissions missions, Mission mission) {
+        MissionRules rules = mission.rules();
+        return mission.isEnabled() && !missions.isActive(mission.id()) && waitSeconds(missions, mission) == 0
+                && (rules.requiredMission() == 0 || missions.isCompleted(rules.requiredMission()))
+                && hasLevel(giver, player, rules.requiredLevel());
+    }
+
+    /** Si el NPC no usa amistad no se exige ningún nivel, igual que en las conversaciones. */
+    private static boolean hasLevel(CnpcEntity giver, ServerPlayer player, FriendshipLevel required) {
+        NpcGiftData friendship = giver.getGiftData();
+        if (!friendship.isEnabled() || required == FriendshipLevel.STRANGER) {
+            return true;
+        }
+        int points = giver.social().findPlayerMemory(player.getUUID()).map(memory -> memory.friendshipPoints()).orElse(0);
+        return friendship.levelFor(points).ordinal() >= required.ordinal();
+    }
+
+    /** Segundos para poder hacerla otra vez: 0 si ya se puede y -1 si no se repite. */
+    private static long waitSeconds(PlayerMissions missions, Mission mission) {
+        if (!missions.isCompleted(mission.id())) {
+            return 0L;
+        }
+        long availableAt = mission.rules().availableAt(missions.completedAt(mission.id()), ZoneId.systemDefault());
+        return availableAt == MissionRules.NEVER ? -1L : Math.max(0L, (availableAt - System.currentTimeMillis() + 999L) / 1000L);
     }
 
     /** Misiones en curso en las que este NPC tiene algo que ver ahora mismo. */
@@ -210,7 +261,9 @@ public final class MissionService {
         return new MissionCard(mission.id(), mission.name(), mission.icon(), state,
                 DialogueService.resolvePlaceholders(mission.journalText(), player),
                 npcName(server, mission.giverId(), mission.giverName()), npcName(server, mission.closerId(), mission.closerName()),
-                Math.min(step + 1, steps.size()), steps.size(), goals, mission.rewards(), mission.experience(), mission.friendship());
+                Math.min(step + 1, steps.size()), steps.size(), goals, mission.rewards(), mission.experience(), mission.friendship(),
+                new MissionCard.Timing(mission.rules().timeLimit(), progress == null ? 0 : progress.remainingSeconds(mission.rules()),
+                        mission.rules().failsOnDeath(), waitSeconds(missionsOf(player), mission)));
     }
 
     /** Avance de cada objetivo; en las entregas incluye lo que lleva encima, sin pasar de lo que se pide. */
@@ -331,7 +384,7 @@ public final class MissionService {
             return false;
         }
         /* Primero se marca como terminada: así ningún error puede dar la recompensa dos veces. */
-        edit(player).complete(mission.id());
+        edit(player).complete(mission.id(), System.currentTimeMillis());
         MissionPackage.clear(player, mission);
         for (Mission.Reward reward : mission.rewards()) {
             int remaining = reward.amount();
@@ -360,6 +413,48 @@ public final class MissionService {
             MissionPackage.clear(player, mission);
             tell(player, Component.literal("Abandonaste la misión: " + mission.name()));
         }
+    }
+
+    /** Hace correr el reloj de las misiones con tiempo límite. Se detiene cuando solo falta cobrar. */
+    static void tickTime(ServerPlayer player, int ticks) {
+        for (Progress progress : List.copyOf(missionsOf(player).active())) {
+            Mission mission = MissionStorage.get(player.getServer()).mission(progress.missionId());
+            if (mission == null || mission.rules().timeLimit() == 0 || isReady(mission, progress)) {
+                continue;
+            }
+            int before = progress.remainingSeconds(mission.rules());
+            progress.addTime(ticks);
+            MissionProgressStorage.get(player.getServer()).setDirty();
+            int now = progress.remainingSeconds(mission.rules());
+            if (now == 0) {
+                fail(player, mission, "se acabó el tiempo");
+            } else if (before > 60 && now <= 60) {
+                tell(player, Component.literal(mission.name() + " > ¡Te queda un minuto!"));
+                sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F);
+            }
+        }
+    }
+
+    static void onDeath(ServerPlayer player) {
+        for (Progress progress : List.copyOf(missionsOf(player).active())) {
+            Mission mission = MissionStorage.get(player.getServer()).mission(progress.missionId());
+            if (mission != null && mission.rules().failsOnDeath() && !isReady(mission, progress)) {
+                fail(player, mission, "moriste");
+            }
+        }
+    }
+
+    private static boolean isReady(Mission mission, Progress progress) {
+        return progress.currentStep(mission) == mission.steps().size();
+    }
+
+    /** Se pierde el avance, pero se puede volver a pedir enseguida. */
+    private static void fail(ServerPlayer player, Mission mission, String reason) {
+        edit(player).abandon(mission.id());
+        MissionPackage.clear(player, mission);
+        tell(player, Component.literal("\u2716 Misión fallida: " + mission.name() + " (" + reason + "). Puedes volver a pedírsela a "
+                + npcName(player.getServer(), mission.giverId(), mission.giverName()) + "."));
+        sound(player, SoundEvents.BEACON_DEACTIVATE, 1.2F);
     }
 
     /** Olvida una misión, para poder hacerla otra vez. */

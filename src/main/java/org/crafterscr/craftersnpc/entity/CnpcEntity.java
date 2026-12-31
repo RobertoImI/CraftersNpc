@@ -44,6 +44,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -1071,6 +1072,36 @@ public class CnpcEntity extends PathfinderMob {
         reengageRouteNavigation();
     }
 
+    /** Lo que un preset guarda además de rutas y frases: regalos, conversación, tienda, skin por URL y manos. */
+    public CompoundTag presetExtras() {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("SkinUrl", getSkinUrl());
+        tag.put("Gifts", giftData.save());
+        tag.put("Conversation", conversation.save());
+        CompoundTag shopTag = shop.save(registryAccess());
+        /* Las compras de los jugadores son de este NPC, no del preset. */
+        NpcShop.clearSales(shopTag);
+        tag.put("Shop", shopTag);
+        tag.put("MainHand", getMainHandItem().saveOptional(registryAccess()));
+        tag.put("OffHand", getOffhandItem().saveOptional(registryAccess()));
+        return tag;
+    }
+
+    /** Los presets antiguos no traen estos datos; en ese caso no cambia nada. */
+    public void applyPresetExtras(CompoundTag tag) {
+        if (tag.isEmpty()) {
+            return;
+        }
+        if (!tag.getString("SkinUrl").isBlank()) {
+            setSkinUrl(tag.getString("SkinUrl"));
+        }
+        setGiftData(NpcGiftData.load(tag.getCompound("Gifts")).sanitize());
+        setConversation(NpcConversation.load(tag.getCompound("Conversation")).sanitize());
+        setShop(NpcShop.load(tag.getCompound("Shop"), registryAccess()));
+        setItemInHand(InteractionHand.MAIN_HAND, ItemStack.parseOptional(registryAccess(), tag.getCompound("MainHand")));
+        setItemInHand(InteractionHand.OFF_HAND, ItemStack.parseOptional(registryAccess(), tag.getCompound("OffHand")));
+    }
+
     public boolean removeScheduleEntry(int index) {
         if (index < 0 || index >= schedule.size()) {
             return false;
@@ -1088,21 +1119,6 @@ public class CnpcEntity extends PathfinderMob {
             switchEffectiveRoute("");
         }
         return removed;
-    }
-
-    public void clearRoute() {
-        finishCurrentAction();
-        route.clear();
-        cachedRoute = List.of();
-        cachedStoredRouteSource = List.of();
-        routeIndex = 0;
-        movingForward = true;
-        waitTicks = 0;
-        routeEnabled = false;
-        resetMovementTracking();
-        resetNightState();
-        closeInteractingDoorIfAny();
-        getNavigation().stop();
     }
 
     public void setRouteEnabled(boolean routeEnabled) {

@@ -1,6 +1,7 @@
 package org.crafterscr.craftersnpc.client.gui;
 
 import org.crafterscr.craftersnpc.client.MissionGoals;
+import org.crafterscr.craftersnpc.client.MissionTimeText;
 import org.crafterscr.craftersnpc.mission.Mission;
 import org.crafterscr.craftersnpc.mission.MissionCard;
 
@@ -25,6 +26,8 @@ final class MissionCardView {
     private static final int ICON_COLUMN = 24;
     private static final int REWARDS_HEIGHT = 20;
     private static final int DONE = 0xFF7BD88F;
+    private static final int RULES_HEIGHT = 13;
+    private static final int URGENT = 0xFFFF6B6B;
 
     /** @param detail aclaración debajo del nombre, o vacío */
     private record GoalLines(MissionCard.Goal goal, List<String> title, String detail, String counter, int height) {
@@ -65,6 +68,19 @@ final class MissionCardView {
             return goals.stream().mapToInt(GoalLines::height).sum();
         }
         return (goals.size() + columns - 1) / columns * COMPACT_GOAL_HEIGHT;
+    }
+
+    /** Tiempo, muerte o espera para repetirla. 0 si la misión no tiene reglas que contar. */
+    int rulesHeight() {
+        return MissionTimeText.summary(card).isEmpty() ? 0 : RULES_HEIGHT;
+    }
+
+    void renderRules(GuiGraphics graphics, int x, int y) {
+        String text = MissionTimeText.summary(card);
+        if (!text.isEmpty()) {
+            int color = MissionTimeText.isUrgent(card) ? URGENT : card.state() == MissionCard.State.COMPLETED ? NpcUiTheme.MUTED : NpcUiTheme.WARNING;
+            graphics.drawString(font, font.plainSubstrByWidth(text, width), x, y + 2, color, false);
+        }
     }
 
     int rewardsHeight() {

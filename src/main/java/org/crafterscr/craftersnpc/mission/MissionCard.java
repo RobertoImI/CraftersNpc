@@ -15,7 +15,7 @@ import java.util.List;
  * @param closerName NPC que entrega la recompensa
  */
 public record MissionCard(int missionId, String name, ItemStack icon, State state, String text, String giverName, String closerName,
-                          int step, int stepCount, List<Goal> goals, List<Mission.Reward> rewards, int experience, int friendship) {
+                          int step, int stepCount, List<Goal> goals, List<Mission.Reward> rewards, int experience, int friendship, Timing timing) {
     public enum State {
         /** El NPC la ofrece. */
         OFFERED,
@@ -23,6 +23,20 @@ public record MissionCard(int missionId, String name, ItemStack icon, State stat
         /** Falta recoger la recompensa. */
         READY,
         COMPLETED
+    }
+
+    /**
+     * @param limitMinutes tiempo límite, o 0
+     * @param remainingSeconds lo que queda; solo cuenta mientras está en curso
+     * @param failOnDeath si se falla al morir
+     * @param waitSeconds cuánto falta para repetirla: 0 si ya se puede y -1 si no se repite
+     */
+    public record Timing(int limitMinutes, int remainingSeconds, boolean failOnDeath, long waitSeconds) {
+    }
+
+    /** Si el reloj está corriendo: se detiene cuando solo falta cobrar. */
+    public boolean isTimed() {
+        return state == State.ACTIVE && timing.limitMinutes() > 0;
     }
 
     /**
@@ -73,6 +87,10 @@ public record MissionCard(int missionId, String name, ItemStack icon, State stat
         tag.put("Rewards", Mission.saveRewards(rewards, registries));
         tag.putInt("Experience", experience);
         tag.putInt("Friendship", friendship);
+        tag.putInt("LimitMinutes", timing.limitMinutes());
+        tag.putInt("Remaining", timing.remainingSeconds());
+        tag.putBoolean("FailOnDeath", timing.failOnDeath());
+        tag.putLong("Wait", timing.waitSeconds());
         return tag;
     }
 
@@ -86,6 +104,7 @@ public record MissionCard(int missionId, String name, ItemStack icon, State stat
         State state = State.values()[Math.max(0, Math.min(State.values().length - 1, tag.getInt("State")))];
         return new MissionCard(tag.getInt("Id"), tag.getString("Name"), ItemStack.parseOptional(registries, tag.getCompound("Icon")), state,
                 tag.getString("Text"), tag.getString("Giver"), tag.getString("Closer"), tag.getInt("Step"), tag.getInt("StepCount"),
-                goals, Mission.loadRewards(tag, registries), tag.getInt("Experience"), tag.getInt("Friendship"));
+                goals, Mission.loadRewards(tag, registries), tag.getInt("Experience"), tag.getInt("Friendship"),
+                new Timing(tag.getInt("LimitMinutes"), tag.getInt("Remaining"), tag.getBoolean("FailOnDeath"), tag.getLong("Wait")));
     }
 }

@@ -21,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.*;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 
 final class NpcRouteCommands {
     private NpcRouteCommands() {}

@@ -19,12 +19,4 @@ public class NpcRouteController {
     public void tick() {
         npc.tickRouteInternal();
     }
-
-    public void reengageNavigation() {
-        npc.reengageRouteNavigation();
-    }
-
-    public void stopForReaction() {
-        npc.stopRouteForReaction();
-    }
 }

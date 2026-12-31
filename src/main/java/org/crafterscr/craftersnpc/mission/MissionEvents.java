@@ -39,6 +39,9 @@ public final class MissionEvents {
         if (event.getEntity().level().isClientSide) {
             return;
         }
+        if (event.getEntity() instanceof ServerPlayer dead) {
+            MissionService.onDeath(dead);
+        }
         if (event.getSource().getEntity() instanceof ServerPlayer player) {
             MissionService.onKill(player, event.getEntity());
         } else if (event.getEntity().getKillCredit() instanceof ServerPlayer player) {
@@ -54,6 +57,9 @@ public final class MissionEvents {
             MissionService.checkPlaces(player);
         }
         if (player.tickCount % TRACKER_TICKS == 0) {
+            if (player.isAlive()) {
+                MissionService.tickTime(player, TRACKER_TICKS);
+            }
             MissionTracker.update(player);
         }
         if (!BORDERS.isEmpty() && player.tickCount % BORDER_TICKS == 0) {

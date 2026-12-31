@@ -33,6 +33,7 @@ public final class MissionHud {
     private static final int GOLD = 0xFFFFD166;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int GREEN = 0xFF8CEB9F;
+    private static final int RED = 0xFFFF7A7A;
     private static final int DISTANCE = 0xFF9FE3DA;
     private static final int DARK = 0xFF10141A;
     /** Columna de los dibujos y flechas, pegada al borde. */
@@ -320,6 +321,10 @@ public final class MissionHud {
         rows.add(new Row(Kind.TITLE, TextLines.wrap(font, card.name(), maxWidth), "", GOLD, ItemStack.EMPTY, "", -1.0F, null));
         if (card.state() == MissionCard.State.READY) {
             rows.add(guide(font, maxWidth, "Regresa con " + card.closerName(), entry));
+        }
+        if (card.isTimed()) {
+            rows.add(new Row(Kind.ITEM, List.of(MissionTimeText.clock(card.timing().remainingSeconds())), "", MissionTimeText.isUrgent(card) ? RED : WHITE,
+                    new ItemStack(Items.CLOCK), "", -1.0F, null));
         }
         boolean first = true;
         boolean deliveryShown = false;

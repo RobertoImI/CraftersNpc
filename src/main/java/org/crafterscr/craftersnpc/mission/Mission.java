@@ -86,6 +86,7 @@ public final class Mission {
     private final List<Reward> rewards = new ArrayList<>();
     private int experience;
     private int friendship;
+    private MissionRules rules = new MissionRules();
 
     public Mission(int id, String name) {
         this.id = id;
@@ -245,6 +246,10 @@ public final class Mission {
         return rewards;
     }
 
+    public MissionRules rules() {
+        return rules;
+    }
+
     public int experience() {
         return experience;
     }
@@ -321,6 +326,7 @@ public final class Mission {
         tag.put("Rewards", saveRewards(rewards, registries));
         tag.putInt("Experience", experience);
         tag.putInt("Friendship", friendship);
+        tag.put("Rules", rules.save());
         return tag;
     }
 
@@ -344,6 +350,7 @@ public final class Mission {
         mission.rewards.addAll(loadRewards(tag, registries));
         mission.setExperience(tag.getInt("Experience"));
         mission.setFriendship(tag.getInt("Friendship"));
+        mission.rules = MissionRules.load(tag.getCompound("Rules"));
         return mission;
     }
 

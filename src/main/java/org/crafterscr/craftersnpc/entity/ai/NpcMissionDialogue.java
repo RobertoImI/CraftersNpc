@@ -209,9 +209,16 @@ class NpcMissionDialogue {
     /** Al dar la recompensa manda el texto "Al terminarla"; si no se escribió, lo que contesta el último NPC. */
     private void finish(ServerPlayer player, Mission mission, String npcText) {
         String text = mission.text(Mission.Text.FINISH).isBlank() && !npcText.isBlank() ? npcText : mission.textOrAutomatic(Mission.Text.FINISH);
-        MissionCard card = MissionService.card(player, mission, MissionCard.State.COMPLETED);
         MissionService.claim(npc, player, mission);
-        conversations.showPage(player, text, List.of(leave(player)), card);
+        /* Si la siguiente parte de la historia la da este mismo NPC, se ofrece aquí mismo. */
+        List<Reply> replies = new ArrayList<>();
+        for (Mission next : MissionService.offers(npc, player)) {
+            if (next.rules().requiredMission() == mission.id() && replies.size() < MAX_INLINE) {
+                replies.add(new Reply("Misión: " + next.name(), true, true, chooser -> showMission(chooser, next.id())));
+            }
+        }
+        replies.add(leave(player));
+        conversations.showPage(player, text, replies, MissionService.card(player, mission, MissionCard.State.COMPLETED));
     }
 
     private void replacePackages(ServerPlayer player, int missionId) {
