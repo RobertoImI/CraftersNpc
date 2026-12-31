@@ -6,6 +6,9 @@ import org.crafterscr.craftersnpc.entity.CnpcEntity;
 import org.crafterscr.craftersnpc.friendship.FriendshipLevel;
 import org.crafterscr.craftersnpc.friendship.FriendshipService;
 import org.crafterscr.craftersnpc.gift.NpcGiftData;
+import org.crafterscr.craftersnpc.mission.MissionCard;
+import org.crafterscr.craftersnpc.mission.MissionService;
+import org.crafterscr.craftersnpc.mission.PlayerMissions;
 import org.crafterscr.craftersnpc.network.CloseConversationPayload;
 import org.crafterscr.craftersnpc.network.OpenConversationPayload;
 import org.crafterscr.craftersnpc.network.OpenShopPayload;
@@ -18,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,34 +40,71 @@ public class NpcConversationController {
     private static final int NO_NODE = 0;
 
     private static final class Session {
+        /** Diálogo en el que está. Negativo si es una página de misiones. */
         private int nodeId;
         private long lastActionTime;
         /** Productos que ve en la tienda, o null si está conversando. */
         private CompoundTag visibleOffers;
+        /** Respuestas que ve: primero las del diálogo y luego las de misiones. */
+        private List<NpcConversation.Option> options = List.of();
+        private List<NpcMissionDialogue.Reply> replies = List.of();
+        private OpenConversationPayload shown;
     }
 
     private final CnpcEntity npc;
+    private final NpcMissionDialogue missions;
     private final Map<UUID, Session> sessions = new LinkedHashMap<>();
+    private int lastPageId;
 
     public NpcConversationController(CnpcEntity npc) {
         this.npc = npc;
+        this.missions = new NpcMissionDialogue(npc, this);
     }
 
-    /** Abre la conversación o, si el NPC no tiene, directamente su tienda. */
+    /** Si hablarle abre una ventana en lugar de su frase sobre la cabeza. */
+    public boolean hasWindowFor(ServerPlayer player) {
+        return npc.getConversation().isUsable() || npc.getShop().isOpen() || missions.hasSomethingFor(player);
+    }
+
+    /** Abre la conversación o, si el NPC no tiene, sus misiones o su tienda. */
     public boolean start(ServerPlayer player) {
-        NpcConversation conversation = npc.getConversation();
-        if (!conversation.isUsable() && !npc.getShop().isOpen()) {
+        if (!hasWindowFor(player)) {
             return false;
         }
         sessions.put(player.getUUID(), new Session());
         npc.getNavigation().stop();
         FriendshipService.onTalk(npc, player);
-        if (conversation.isUsable()) {
-            show(player, conversation.start());
-        } else {
-            showShop(player, true, "");
-        }
+        showStart(player);
         return true;
+    }
+
+    void showStart(ServerPlayer player) {
+        if (npc.getConversation().isUsable()) {
+            show(player, npc.getConversation().start());
+        } else if (missions.hasSomethingFor(player)) {
+            missions.showStart(player);
+        } else if (npc.getShop().isOpen()) {
+            showShop(player, true, "");
+        } else {
+            close(player);
+        }
+    }
+
+    /** Vuelve al inicio, o cierra si el NPC no tiene nada más de qué hablar. */
+    void showStartOrClose(ServerPlayer player) {
+        if (missions.canGoBack(player)) {
+            showStart(player);
+        } else {
+            close(player);
+        }
+    }
+
+    void openShop(ServerPlayer player) {
+        if (npc.getShop().isOpen()) {
+            showShop(player, true, "");
+        } else {
+            showStart(player);
+        }
     }
 
     /** Respuesta elegida por el jugador. Un índice negativo significa que cerró la ventana. */
@@ -80,18 +121,29 @@ public class NpcConversationController {
 
         NpcConversation conversation = npc.getConversation();
         NpcConversation.Node node = conversation.find(session.nodeId);
-        if (node == null || isTooFar(player)) {
+        boolean missionPage = session.nodeId < NO_NODE;
+        if (node == null && !missionPage || isTooFar(player)) {
             close(player);
             return;
         }
-        boolean valid = nodeId == session.nodeId && optionIndex < node.options().size()
-                && isAvailable(player, node.options().get(optionIndex));
+        int replyIndex = optionIndex - session.options.size();
+        if (nodeId == session.nodeId && replyIndex >= 0 && replyIndex < session.replies.size() && session.replies.get(replyIndex).enabled()) {
+            session.replies.get(replyIndex).onChoose().accept(player);
+            return;
+        }
+        if (missionPage) {
+            session.lastActionTime = npc.level().getGameTime();
+            PacketDistributor.sendToPlayer(player, session.shown);
+            return;
+        }
+        NpcConversation.Option option = optionIndex < session.options.size() ? session.options.get(optionIndex) : null;
+        boolean valid = nodeId == session.nodeId && option != null && node.options().contains(option)
+                && isVisible(player, option) && isAvailable(player, option);
         if (!valid) {
             show(player, node);
             return;
         }
 
-        NpcConversation.Option option = node.options().get(optionIndex);
         if (option.action() == NpcConversation.Action.SHOP) {
             showShop(player, true, "");
             return;
@@ -119,6 +171,10 @@ public class NpcConversationController {
             return;
         }
         if (action.action() == ShopActionPayload.BACK) {
+            if (session.nodeId < NO_NODE) {
+                showStart(player);
+                return;
+            }
             NpcConversation.Node node = npc.getConversation().find(session.nodeId);
             if (node == null) {
                 close(player);
@@ -174,26 +230,47 @@ public class NpcConversationController {
     private void show(ServerPlayer player, NpcConversation.Node node) {
         Session session = sessions.get(player.getUUID());
         session.nodeId = node.id();
-        session.visibleOffers = null;
-        session.lastActionTime = npc.level().getGameTime();
+        session.options = node.options().stream().filter(option -> isVisible(player, option)).toList();
+        session.replies = node == npc.getConversation().start() ? missions.inlineReplies(player) : List.of();
 
-        List<OpenConversationPayload.Choice> choices = node.options().stream().map(option -> {
+        List<OpenConversationPayload.Choice> choices = new ArrayList<>(session.options.stream().map(option -> {
             /* El texto de una respuesta bloqueada no se envía: así sigue siendo un secreto. */
             if (!isUnlocked(player, option)) {
-                return new OpenConversationPayload.Choice("Necesitas ser: " + option.minLevel().displayName(), false);
+                return new OpenConversationPayload.Choice("Necesitas ser: " + option.minLevel().displayName(), false, false);
             }
             boolean available = isAvailable(player, option);
             String text = DialogueService.resolvePlaceholders(option.text(), player) + (available ? "" : " (cerrada)");
-            return new OpenConversationPayload.Choice(text, available);
-        }).toList();
+            return new OpenConversationPayload.Choice(text, available, false);
+        }).toList());
+        send(player, session, node.text(), choices, null);
+    }
+
+    /** Muestra una página de misiones, que no pertenece a la conversación configurada. */
+    void showPage(ServerPlayer player, String text, List<NpcMissionDialogue.Reply> replies, MissionCard card) {
+        Session session = sessions.get(player.getUUID());
+        if (session == null) {
+            return;
+        }
+        session.nodeId = --lastPageId;
+        session.options = List.of();
+        session.replies = replies;
+        send(player, session, text, new ArrayList<>(), card);
+    }
+
+    private void send(ServerPlayer player, Session session, String text, List<OpenConversationPayload.Choice> choices, MissionCard card) {
+        session.visibleOffers = null;
+        session.lastActionTime = npc.level().getGameTime();
+        session.replies.forEach(reply -> choices.add(new OpenConversationPayload.Choice(DialogueService.resolvePlaceholders(reply.text(), player), reply.enabled(), reply.mission())));
 
         NpcGiftData friendship = npc.getGiftData();
         int points = npc.social().findPlayerMemory(player.getUUID()).map(memory -> memory.friendshipPoints()).orElse(0);
         int level = friendship.levelFor(points).ordinal();
         int nextThreshold = level < FriendshipLevel.REACHABLE ? friendship.threshold(level + 1) : 0;
-        PacketDistributor.sendToPlayer(player, new OpenConversationPayload(npc.getId(), npc.getName().getString(), node.id(),
-                DialogueService.resolvePlaceholders(node.text(), player), choices,
-                friendship.isEnabled() ? level : -1, points, nextThreshold));
+        session.shown = new OpenConversationPayload(npc.getId(), npc.getName().getString(), session.nodeId,
+                DialogueService.resolvePlaceholders(text, player), choices,
+                friendship.isEnabled() ? level : -1, points, nextThreshold,
+                card == null ? new CompoundTag() : card.save(npc.registryAccess()));
+        PacketDistributor.sendToPlayer(player, session.shown);
     }
 
     private void showShop(ServerPlayer player, boolean success, String message) {
@@ -224,6 +301,19 @@ public class NpcConversationController {
         return ShopOffer.saveAll(offers, npc.registryAccess());
     }
 
+    /** Una respuesta que depende de una misión no aparece hasta que toca. */
+    private boolean isVisible(ServerPlayer player, NpcConversation.Option option) {
+        if (option.missionCondition() == NpcConversation.MissionCondition.NONE) {
+            return true;
+        }
+        PlayerMissions progress = MissionService.missionsOf(player);
+        return switch (option.missionCondition()) {
+            case ACTIVE -> progress.isActive(option.missionId());
+            case COMPLETED -> progress.isCompleted(option.missionId());
+            default -> !progress.isCompleted(option.missionId());
+        };
+    }
+
     private boolean isAvailable(ServerPlayer player, NpcConversation.Option option) {
         return isUnlocked(player, option) && (option.action() != NpcConversation.Action.SHOP || npc.getShop().isOpen());
     }
@@ -236,7 +326,7 @@ public class NpcConversationController {
         return player.distanceToSqr(npc) > MAX_DISTANCE_SQR;
     }
 
-    private void close(ServerPlayer player) {
+    void close(ServerPlayer player) {
         end(player.getUUID());
         sendClose(player);
     }

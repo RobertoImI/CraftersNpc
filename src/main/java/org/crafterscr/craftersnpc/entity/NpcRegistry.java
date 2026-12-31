@@ -1,6 +1,7 @@
 package org.crafterscr.craftersnpc.entity;
 
 import org.crafterscr.craftersnpc.CraftersNpc;
+import org.crafterscr.craftersnpc.mission.MissionStorage;
 import org.crafterscr.craftersnpc.storage.NpcIdStorage;
 
 import net.minecraft.server.MinecraftServer;
@@ -69,6 +70,9 @@ public final class NpcRegistry {
             releasePersistentId(npc, previousNpcId);
             if (newNpcId != null && !newNpcId.isBlank()) {
                 claimPersistentId(npc, newNpcId);
+                if (previousNpcId != null && !previousNpcId.isBlank() && npc.level() instanceof ServerLevel serverLevel) {
+                    MissionStorage.get(serverLevel.getServer()).renameNpc(previousNpcId, newNpcId);
+                }
             }
         }
     }

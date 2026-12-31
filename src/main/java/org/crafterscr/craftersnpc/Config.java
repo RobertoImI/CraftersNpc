@@ -33,6 +33,10 @@ public final class Config {
         .comment("Máximo de puntos por ruta. 0 = sin límite.")
         .defineInRange("maxRoutePoints", 0, 0, 1_024);
 
+    private static final ModConfigSpec.IntValue MAX_ACTIVE_MISSIONS = BUILDER
+        .comment("Máximo de misiones que un jugador puede tener en curso a la vez. 0 = sin límite.")
+        .defineInRange("maxActiveMissions", 10, 0, 1_000);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     private Config() {
@@ -56,6 +60,10 @@ public final class Config {
 
     public static int maxRoutePoints() {
         return MAX_ROUTE_POINTS.get();
+    }
+
+    public static int maxActiveMissions() {
+        return MAX_ACTIVE_MISSIONS.get();
     }
 
     /** Indica si una cantidad supera un límite, teniendo en cuenta que 0 lo desactiva. */

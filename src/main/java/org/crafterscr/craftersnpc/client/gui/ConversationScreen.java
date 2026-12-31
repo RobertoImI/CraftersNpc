@@ -3,6 +3,7 @@ package org.crafterscr.craftersnpc.client.gui;
 import org.crafterscr.craftersnpc.client.CnpcRenderer;
 import org.crafterscr.craftersnpc.entity.CnpcEntity;
 import org.crafterscr.craftersnpc.friendship.FriendshipLevel;
+import org.crafterscr.craftersnpc.mission.MissionCard;
 import org.crafterscr.craftersnpc.network.ChooseConversationOptionPayload;
 import org.crafterscr.craftersnpc.network.OpenConversationPayload;
 
@@ -30,6 +31,9 @@ public class ConversationScreen extends Screen {
     private int shownLetters;
     private int totalLetters;
     private boolean waiting;
+    /** Misión de la que se habla, o null. */
+    private MissionCard card;
+    private MissionCardView cardView;
 
     private int left;
     private int top;
@@ -73,12 +77,23 @@ public class ConversationScreen extends Screen {
         lines = NpcUiTheme.wrap(font, view.text(), textWidth);
         totalLetters = lines.stream().mapToInt(String::length).sum();
         int choices = Math.max(1, view.choices().size());
-        int fixedHeight = 24 + 6 + choices * CHOICE + 7;
+        card = view.mission().isEmpty() ? null : MissionCard.load(view.mission(), Minecraft.getInstance().level.registryAccess());
+        cardView = card == null ? null : new MissionCardView(card, font, textWidth - 12, true);
+        int fixedHeight = 24 + 6 + cardHeight() + choices * CHOICE + 7;
         visibleLines = Math.max(1, Math.min(lines.size(), (height - 12 - fixedHeight) / LINE));
         int wanted = fixedHeight + visibleLines * LINE;
         panelHeight = portrait ? Math.max(wanted, 24 + PORTRAIT + 9) : wanted;
         top = height - 6 - panelHeight;
         choicesY = top + panelHeight - 7 - choices * CHOICE;
+    }
+
+    /** En curso solo se ven los objetivos; al ofrecerla, recogerla o terminarla también el premio. */
+    private boolean showsRewards() {
+        return card.hasRewards() && card.state() != MissionCard.State.ACTIVE;
+    }
+
+    private int cardHeight() {
+        return card == null ? 0 : 20 + cardView.goalsHeight() + (showsRewards() ? cardView.rewardsHeight() + 2 : 0);
     }
 
     private CnpcEntity npc() {
@@ -104,13 +119,17 @@ public class ConversationScreen extends Screen {
         renderPortrait(graphics, mouseX, mouseY);
         renderHeader(graphics);
         renderText(graphics);
+        renderMission(graphics, mouseX, mouseY);
 
         if (view.choices().isEmpty()) {
-            renderChoice(graphics, 0, "Cerrar", true, mouseX, mouseY);
+            renderChoice(graphics, 0, "Cerrar", true, false, mouseX, mouseY);
         }
         for (int index = 0; index < view.choices().size(); index++) {
             OpenConversationPayload.Choice choice = view.choices().get(index);
-            renderChoice(graphics, index, (index + 1) + ". " + choice.text(), choice.unlocked(), mouseX, mouseY);
+            renderChoice(graphics, index, (index + 1) + ". " + choice.text(), choice.unlocked(), choice.mission(), mouseX, mouseY);
+        }
+        if (cardView != null && !cardView.hovered().isEmpty()) {
+            graphics.renderTooltip(font, cardView.hovered(), mouseX, mouseY);
         }
     }
 
@@ -155,13 +174,27 @@ public class ConversationScreen extends Screen {
         }
     }
 
-    private void renderChoice(GuiGraphics graphics, int index, String text, boolean unlocked, int mouseX, int mouseY) {
+    private void renderMission(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (card == null) {
+            return;
+        }
+        int y = choicesY - cardHeight() - 3;
+        graphics.fill(textX, y, textX + textWidth, y + cardHeight() - 2, NpcUiTheme.PANEL_INNER);
+        graphics.fill(textX, y, textX + 2, y + cardHeight() - 2, MissionCardView.GOLD);
+        graphics.drawString(font, font.plainSubstrByWidth(card.name(), textWidth - 12), textX + 7, y + 4, MissionCardView.GOLD, false);
+        cardView.renderGoals(graphics, textX + 7, y + 16, mouseX, mouseY);
+        if (showsRewards()) {
+            cardView.renderRewards(graphics, textX + 7, y + 16 + cardView.goalsHeight(), mouseX, mouseY);
+        }
+    }
+
+    private void renderChoice(GuiGraphics graphics, int index, String text, boolean unlocked, boolean mission, int mouseX, int mouseY) {
         int y = choicesY + index * CHOICE;
         boolean hovered = unlocked && !waiting && choiceAt(mouseX, mouseY) == index;
         graphics.fill(textX, y, textX + textWidth, y + CHOICE - 2, hovered ? 0xFF2F5F5A : NpcUiTheme.PANEL_INNER);
-        graphics.fill(textX, y, textX + 2, y + CHOICE - 2, unlocked ? NpcUiTheme.ACCENT : NpcUiTheme.BORDER);
+        graphics.fill(textX, y, textX + 2, y + CHOICE - 2, !unlocked ? NpcUiTheme.BORDER : mission ? MissionCardView.GOLD : NpcUiTheme.ACCENT);
         String label = font.width(text) <= textWidth - 12 ? text : font.plainSubstrByWidth(text, textWidth - 18) + "...";
-        graphics.drawString(font, label, textX + 7, y + 4, unlocked ? NpcUiTheme.TEXT : 0xFF7E8796, false);
+        graphics.drawString(font, label, textX + 7, y + 4, !unlocked ? 0xFF7E8796 : mission ? MissionCardView.GOLD : NpcUiTheme.TEXT, false);
     }
 
     // ---- Interacción ----
@@ -204,7 +237,7 @@ public class ConversationScreen extends Screen {
         return true;
     }
 
-    /** Teclas 1 a 5 para responder, Espacio para mostrar todo el texto. */
+    /** Teclas de número para responder, Espacio para mostrar todo el texto. */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         int number = keyCode - GLFW.GLFW_KEY_1;

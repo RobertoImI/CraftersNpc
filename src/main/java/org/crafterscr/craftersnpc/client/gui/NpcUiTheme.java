@@ -1,5 +1,7 @@
 package org.crafterscr.craftersnpc.client.gui;
 
+import org.crafterscr.craftersnpc.client.TextLines;
+
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
@@ -27,28 +29,7 @@ final class NpcUiTheme {
 
     /** Divide un texto en líneas; las palabras más anchas que la línea se parten. */
     static List<String> wrap(Font font, String text, int maxWidth) {
-        List<String> result = new ArrayList<>();
-        for (String paragraph : text.split("\n", -1)) {
-            String line = "";
-            for (String word : paragraph.split(" ")) {
-                String joined = line.isEmpty() ? word : line + " " + word;
-                if (font.width(joined) <= maxWidth) {
-                    line = joined;
-                    continue;
-                }
-                if (!line.isEmpty()) {
-                    result.add(line);
-                }
-                while (font.width(word) > maxWidth) {
-                    String part = font.plainSubstrByWidth(word, maxWidth);
-                    result.add(part);
-                    word = word.substring(part.length());
-                }
-                line = word;
-            }
-            result.add(line);
-        }
-        return result;
+        return TextLines.wrap(font, text, maxWidth);
     }
 
     /** Como wrap, pero con un máximo de líneas; si no cabe, la última termina en puntos. */

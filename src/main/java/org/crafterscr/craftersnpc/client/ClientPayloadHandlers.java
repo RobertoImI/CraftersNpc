@@ -1,6 +1,9 @@
 package org.crafterscr.craftersnpc.client;
 
 import org.crafterscr.craftersnpc.client.gui.ConversationScreen;
+import org.crafterscr.craftersnpc.client.gui.MissionEditorScreen;
+import org.crafterscr.craftersnpc.client.gui.MissionJournalScreen;
+import org.crafterscr.craftersnpc.client.gui.MissionListScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcConversationEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcDialogueEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcEditorScreen;
@@ -8,6 +11,8 @@ import org.crafterscr.craftersnpc.client.gui.NpcGiftEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcShopEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.ShopScreen;
 import org.crafterscr.craftersnpc.network.CloseConversationPayload;
+import org.crafterscr.craftersnpc.network.MissionHudPayload;
+import org.crafterscr.craftersnpc.network.MissionScreenPayload;
 import org.crafterscr.craftersnpc.network.OpenConversationPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcConversationEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcDialogueEditorPayload;
@@ -64,6 +69,29 @@ public final class ClientPayloadHandlers {
                 screen.update(payload);
             } else {
                 Minecraft.getInstance().setScreen(new ShopScreen(payload));
+            }
+        });
+    }
+
+    public static void updateMissionHud(MissionHudPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> MissionHud.update(payload.data()));
+    }
+
+    public static void openMissionScreen(MissionScreenPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            switch (payload.screen()) {
+                case MissionScreenPayload.JOURNAL -> {
+                    if (minecraft.screen instanceof MissionJournalScreen screen) {
+                        screen.update(payload.data());
+                    } else {
+                        minecraft.setScreen(new MissionJournalScreen(payload.data()));
+                    }
+                }
+                case MissionScreenPayload.LIST -> minecraft.setScreen(new MissionListScreen(payload.data()));
+                case MissionScreenPayload.EDITOR -> minecraft.setScreen(new MissionEditorScreen(payload.data()));
+                default -> {
+                }
             }
         });
     }

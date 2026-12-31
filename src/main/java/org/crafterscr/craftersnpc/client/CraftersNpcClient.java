@@ -18,6 +18,7 @@ public final class CraftersNpcClient {
         modEventBus.addListener(CraftersNpcClient::registerRenderers);
         modEventBus.addListener(CraftersNpcClient::onClientSetup);
         RouteWandKeybinds.register(modEventBus);
+        MissionClient.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(RouteWandKeybinds::onClientTick);
         NeoForge.EVENT_BUS.addListener(GiftIconOverlay::onRenderGui);
     }

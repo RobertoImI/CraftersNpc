@@ -137,6 +137,22 @@ public final class FriendshipService {
         }
     }
 
+    /** Puntos por otro motivo, como terminar una misión. No hace nada si el NPC no usa amistad. */
+    public static void addPoints(CnpcEntity npc, ServerPlayer player, int points) {
+        NpcGiftData data = npc.getGiftData();
+        if (!data.isEnabled() || points <= 0) {
+            return;
+        }
+        NpcPlayerMemory memory = npc.social().getOrCreatePlayerMemory(player);
+        FriendshipLevel before = data.levelFor(memory.friendshipPoints());
+        int change = memory.changeFriendship(points, data.maxPoints());
+        giveLevelRewards(npc, player, data, memory);
+        if (data.levelFor(memory.friendshipPoints()).ordinal() > before.ordinal()) {
+            playLevelUp(npc);
+        }
+        showStatus(npc, player, memory, change);
+    }
+
     /** Repetir el mismo regalo vale la mitad cada vez, con un mínimo de 1 punto. */
     static int pointsFor(NpcGiftData data, NpcGiftData.Reaction reaction, int timesRepeated) {
         int points = data.points(reaction);

@@ -156,6 +156,10 @@ public class CnpcRenderer
                 poseStack,
                 buffer
         );
+
+        if (!drawingPortrait) {
+            MissionMarks.render(entity, partialTicks, poseStack, buffer, entityRenderDispatcher.cameraOrientation());
+        }
     }
 
     /*

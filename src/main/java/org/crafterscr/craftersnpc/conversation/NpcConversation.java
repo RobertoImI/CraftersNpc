@@ -36,6 +36,21 @@ public class NpcConversation {
         }
     }
 
+    /** Cuándo aparece una respuesta que depende de una misión. */
+    public enum MissionCondition {
+        NONE("Siempre"), ACTIVE("Solo si está en curso"), COMPLETED("Solo si ya la terminó"), NOT_COMPLETED("Solo si no la ha terminado");
+
+        private final String displayName;
+
+        MissionCondition(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String displayName() {
+            return displayName;
+        }
+    }
+
     /** Lo que dice el NPC y las respuestas posibles. El id no cambia aunque se reordene la lista. */
     public static final class Node {
         private final int id;
@@ -75,6 +90,8 @@ public class NpcConversation {
         private Action action = Action.END;
         private int target;
         private int minLevel;
+        private int missionId;
+        private MissionCondition missionCondition = MissionCondition.NONE;
 
         private Option(String text) {
             setText(text);
@@ -118,6 +135,21 @@ public class NpcConversation {
 
         public void setMinLevel(int level) {
             minLevel = FriendshipLevel.byNumber(level).ordinal();
+        }
+
+        /** Misión de la que depende, o 0. */
+        public int missionId() {
+            return missionId;
+        }
+
+        public MissionCondition missionCondition() {
+            return missionCondition;
+        }
+
+        public void setMissionCondition(int mission, MissionCondition condition) {
+            boolean valid = mission > 0 && condition != MissionCondition.NONE;
+            missionId = valid ? mission : 0;
+            missionCondition = valid ? condition : MissionCondition.NONE;
         }
     }
 
@@ -236,6 +268,10 @@ public class NpcConversation {
                 optionTag.putString("Action", option.action().name());
                 optionTag.putInt("Target", option.target());
                 optionTag.putInt("MinLevel", option.minLevel().ordinal());
+                if (option.missionId() != 0) {
+                    optionTag.putInt("Mission", option.missionId());
+                    optionTag.putInt("MissionCondition", option.missionCondition().ordinal());
+                }
                 optionsTag.add(optionTag);
             }
             nodeTag.put("Options", optionsTag);
@@ -264,6 +300,8 @@ public class NpcConversation {
                 option.action = Action.byName(optionTag.getString("Action"));
                 option.target = optionTag.getInt("Target");
                 option.setMinLevel(optionTag.getInt("MinLevel"));
+                int condition = Math.max(0, Math.min(MissionCondition.values().length - 1, optionTag.getInt("MissionCondition")));
+                option.setMissionCondition(optionTag.getInt("Mission"), MissionCondition.values()[condition]);
             }
             conversation.nodes.add(node);
         }

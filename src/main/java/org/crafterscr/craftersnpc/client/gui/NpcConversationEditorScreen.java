@@ -13,6 +13,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -32,6 +34,8 @@ public class NpcConversationEditorScreen extends PanelScreen {
     private final String npcName;
     private final NpcConversation conversation;
     private final CompoundTag savedState;
+    /** Id y nombre de las misiones del mundo. */
+    private final ListTag missions;
     private Node selected;
     private int listScroll;
 
@@ -39,6 +43,7 @@ public class NpcConversationEditorScreen extends PanelScreen {
         super(Component.literal("Conversación con " + payload.npcName()));
         this.entityId = payload.entityId();
         this.npcName = payload.npcName();
+        this.missions = payload.data().getList("Missions", Tag.TAG_COMPOUND);
         NpcConversation loaded = NpcConversation.load(payload.data());
         this.conversation = loaded.nodes().isEmpty() ? NpcConversation.example() : loaded;
         this.savedState = conversation.save();
@@ -117,7 +122,8 @@ public class NpcConversationEditorScreen extends PanelScreen {
         int removeWidth = 13;
         int levelWidth = wide ? 52 : 42;
         int targetWidth = wide ? 74 : 58;
-        int textWidth = editorWidth() - removeWidth - levelWidth - targetWidth - 6;
+        int conditionWidth = 13;
+        int textWidth = editorWidth() - removeWidth - conditionWidth - levelWidth - targetWidth - 8;
         int x = editorX();
 
         EditBox text = new EditBox(font, x, y, textWidth, 16, Component.literal("Respuesta"));
@@ -144,6 +150,12 @@ public class NpcConversationEditorScreen extends PanelScreen {
         addRenderableWidget(friendship);
         x += levelWidth + 2;
 
+        FlatButton condition = new FlatButton(x, y, conditionWidth, 16, "!", option.missionId() != 0, button -> MissionChoices.pickCondition(this, missions, option));
+        condition.setTooltip(Tooltip.create(Component.literal(option.missionId() == 0 ? "Aparece siempre. Clic para que dependa de una misión."
+                : option.missionCondition().displayName() + ": " + missionName(option.missionId()))));
+        addRenderableWidget(condition);
+        x += conditionWidth + 2;
+
         addRenderableWidget(new FlatButton(x, y, removeWidth, 16, "x", false, button -> {
             selected.options().remove(option);
             rebuild();
@@ -164,6 +176,15 @@ public class NpcConversationEditorScreen extends PanelScreen {
         }
         Node node = option.action() == NpcConversation.Action.GO_TO ? conversation.find(option.target()) : null;
         return node == null ? "Termina la conversación. Clic para cambiar." : "Lleva a: " + nodeLabel(conversation, node);
+    }
+
+    private String missionName(int id) {
+        for (Tag value : missions) {
+            if (((CompoundTag) value).getInt("Id") == id) {
+                return ((CompoundTag) value).getString("Name");
+            }
+        }
+        return "misión borrada";
     }
 
     private void addNode() {

@@ -2,6 +2,7 @@ package org.crafterscr.craftersnpc.commands;
 
 import org.crafterscr.craftersnpc.entity.CnpcEntity;
 import org.crafterscr.craftersnpc.entity.NpcRegistry;
+import org.crafterscr.craftersnpc.mission.MissionScreens;
 import org.crafterscr.craftersnpc.network.OpenNpcConversationEditorPayload;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -12,6 +13,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -43,7 +45,9 @@ final class NpcConversationCommands {
         ServerPlayer player = context.getSource().getPlayerOrException();
         CnpcEntity npc = npc(context);
         String name = npc.getNpcName().isBlank() ? npc.getNpcId() : npc.getNpcName();
-        PacketDistributor.sendToPlayer(player, new OpenNpcConversationEditorPayload(npc.getId(), name, npc.getConversation().save()));
+        CompoundTag data = npc.getConversation().save();
+        data.put("Missions", MissionScreens.names(player.getServer()));
+        PacketDistributor.sendToPlayer(player, new OpenNpcConversationEditorPayload(npc.getId(), name, data));
         return 1;
     }
 

@@ -1,5 +1,7 @@
 package org.crafterscr.craftersnpc.client.gui;
 
+import org.crafterscr.craftersnpc.mission.MissionItem;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -42,6 +44,7 @@ class ItemPickerScreen extends Screen {
     private Filter filter = Filter.ALL;
     private String query = "";
     private Consumer<ItemStack> onPickStack;
+    private Consumer<MissionItem> onPickMissionItem;
     private int scrollRow;
     private int left;
     private int top;
@@ -67,6 +70,17 @@ class ItemPickerScreen extends Screen {
         ItemPickerScreen screen = new ItemPickerScreen(parent, title, false, List.of(), chosen -> { });
         screen.onPickStack = onPick;
         screen.loadExactInventory();
+        return screen;
+    }
+
+    /** Elige lo que pide una misión: un ítem, uno exacto de "Mi inventario" o, si se permite, un grupo. */
+    static ItemPickerScreen missionItem(Screen parent, String title, boolean allowGroups, Consumer<MissionItem> onPick) {
+        ItemPickerScreen screen = new ItemPickerScreen(parent, title, false, List.of(), chosen -> { });
+        screen.onPickMissionItem = onPick;
+        screen.loadExactInventory();
+        if (allowGroups) {
+            screen.loadGroups();
+        }
         return screen;
     }
 
@@ -108,9 +122,13 @@ class ItemPickerScreen extends Screen {
             }
         }
         if (multiple) {
-            BuiltInRegistries.ITEM.getTagNames().forEach(tag -> groups.add(ItemEntryView.ofGroup(tag)));
-            groups.sort(Comparator.comparing(ItemEntryView::key));
+            loadGroups();
         }
+    }
+
+    private void loadGroups() {
+        BuiltInRegistries.ITEM.getTagNames().forEach(tag -> groups.add(ItemEntryView.ofGroup(tag)));
+        groups.sort(Comparator.comparing(ItemEntryView::key));
     }
 
     @Override
@@ -130,7 +148,7 @@ class ItemPickerScreen extends Screen {
 
         int filterX = x;
         for (Filter option : Filter.values()) {
-            if (option == Filter.GROUPS && !multiple) {
+            if (option == Filter.GROUPS && groups.isEmpty() && !multiple) {
                 continue;
             }
             int buttonWidth = font.width(option.label) + 10;
@@ -210,7 +228,10 @@ class ItemPickerScreen extends Screen {
             return clickWidgets(mouseX, mouseY, button);
         }
         NpcGiftEditorScreen.playClick();
-        if (onPickStack != null) {
+        if (onPickMissionItem != null) {
+            onPickMissionItem.accept(filter == Filter.INVENTORY ? MissionItem.of(entry.icon()) : MissionItem.of(entry.key()));
+            onClose();
+        } else if (onPickStack != null) {
             onPickStack.accept(entry.icon().copyWithCount(1));
             onClose();
         } else if (!multiple) {

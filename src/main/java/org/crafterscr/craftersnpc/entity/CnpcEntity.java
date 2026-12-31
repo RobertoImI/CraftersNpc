@@ -285,8 +285,8 @@ public class CnpcEntity extends PathfinderMob {
             return FriendshipService.giveGift(this, serverPlayer, player.getItemInHand(hand));
         }
 
-        /* Con decisiones o tienda activadas abre una ventana; sin ellas, la frase sobre la cabeza de siempre. */
-        if (conversation.isUsable() || shop.isOpen()) {
+        /* Con decisiones, tienda o misiones para este jugador abre una ventana; sin ellas, la frase sobre la cabeza de siempre. */
+        if (conversationController.hasWindowFor(serverPlayer)) {
             /* Mientras huye o ataca no conversa: hablarle no debe servir para calmarlo. */
             if (reactionController.reactiveTicks() <= 0) {
                 conversationController.start(serverPlayer);
