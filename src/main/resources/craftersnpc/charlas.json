@@ -1,0 +1,1009 @@
+{
+  "saludo.desconocido": [
+    "Hola.",
+    "Buenas.",
+    {"di": "Hola, creo que no nos conocemos.", "si": ["Creo que no. ¡Hola!", "Es verdad, no te había visto. Hola."]},
+    {"di": "Buenas, ¿qué tal?", "si": [{"di": "Bien, gracias. ¡Buenas!", "tono": "bien"}, {"di": "Aquí, pasando el día. ¿Y tú?", "si": ["También, todo tranquilo.", "Lo mismo, caminando un poco."]}]},
+    {"di": "Hola, ¿cómo estás?", "si": [{"di": "Muy bien, gracias. ¿Y tú?", "tono": "bien", "si": ["Bien, no me quejo.", "Todo bien también."]}, "Bien, gracias."]},
+    {"di": "Disculpa, ¿vives por aquí?", "si": [{"di": "Sí, por aquí cerca. ¿Y tú?", "si": ["También, aunque casi no salgo.", "Hace poco que ando por esta zona."]}, {"di": "Se puede decir que sí. ¿Por qué?", "si": ["Es que nunca te había visto.", "Curiosidad. Me gusta conocer a la gente."]}]},
+    {"di": "¡Hola! ¿Primera vez por aquí?", "si": ["No, pero no vengo mucho.", {"di": "Qué va, paso todos los días.", "si": ["¡Y yo sin darme cuenta!", "Entonces quien no se fija soy yo."]}]}
+  ],
+  "saludo.conocido": [
+    "¡Hola, {tu}!",
+    "Hola, {tu}.",
+    "Buenas, {tu}.",
+    "¡Ah, hola, {tu}!",
+    {"di": "{tu}, ¿qué tal?", "si": [{"di": "Todo bien, {tu}. ¿Y tú?", "tono": "bien", "si": ["Bien también, gracias.", "Ahí vamos, sin quejas."]}, "Hola, {tu}. Aquí, en lo de siempre."]},
+    {"di": "¿Cómo te va, {tu}?", "si": [{"di": "¡Muy bien, {tu}!", "tono": "bien"}, {"di": "Más o menos, {tu}. Ha sido un día pesado.", "tono": "triste", "si": [{"di": "Ánimo, ya falta menos.", "tono": "bien"}, "Uf, te entiendo."]}]},
+    {"di": "¿Qué hay, {tu}?", "si": [{"di": "¡Hola, {tu}! Nada nuevo, ¿y tú?", "si": ["Tampoco, todo igual.", "Siempre hay algo, ya te contaré."]}]},
+    {"di": "Mira, {tu}. Justo pasaba por aquí.", "si": ["¡Hola! Qué casualidad.", {"di": "¡Qué bueno verte, {tu}!", "tono": "bien"}]},
+    {"di": "¿Otra vez por aquí, {tu}?", "si": ["Ya ves, me gusta este lugar.", "Podría preguntarte lo mismo, {tu}."]}
+  ],
+  "saludo.amigo": [
+    {"di": "¡{tu}! Qué gusto verte.", "si": [{"di": "¡Igualmente, {tu}!", "tono": "bien"}, {"di": "¡El gusto es mío!", "tono": "bien"}]},
+    {"di": "¡Hola, {tu}! ¿Cómo va todo?", "si": [{"di": "¡Muy bien, {tu}! ¿Y tú?", "tono": "bien", "si": ["¡Mejor ahora que te veo!", "Bien, con mil cosas que hacer."]}, {"di": "Podría ir mejor, la verdad.", "tono": "triste", "si": [{"di": "¿Qué pasó? Cuéntame.", "tono": "bien", "si": ["Nada grave, solo cansancio. Ya se me pasará.", "Dormí mal, eso es todo."]}]}]},
+    {"di": "¡Justo quería verte, {tu}!", "si": [{"di": "¿A mí? ¿Y eso?", "si": ["Para saludarte, nada más.", "Porque contigo siempre me río."]}, {"di": "¡Qué coincidencia, yo también!", "tono": "bien"}]},
+    {"di": "¡{tu}! Pensé que no te vería hoy.", "si": ["Se me hizo tarde, pero aquí estoy.", {"di": "No podía faltar, {tu}.", "tono": "bien"}]},
+    {"di": "¡Mira quién anda por aquí! Hola, {tu}.", "si": [{"di": "¡Hola, {tu}! ¿Me extrañaste?", "tono": "bien", "si": ["Un poquito nada más.", "¡Claro que sí!"]}, "El mundo es pequeño, {tu}."]},
+    {"di": "¡Ey, {tu}! ¿Qué me cuentas?", "si": [{"di": "¡Hola, {tu}! Poca cosa, ¿y tú?", "si": ["Lo mismo, pero con mejor cara.", "Tengo un par de cosas, ya verás."]}]},
+    {"di": "¡Por fin una cara conocida!", "si": [{"di": "¡{tu}! ¿Tan mal estuvo el día?", "tono": "bien", "si": ["No, pero ahora está mejor.", "Digamos que largo."]}]}
+  ],
+  "saludo.mejor_amigo": [
+    {"di": "¡{tu}! ¡Ven acá!", "si": [{"di": "¡{tu}! ¡Qué alegría!", "tono": "bien"}]},
+    {"di": "¡Por fin, {tu}! Ya me hacías falta.", "si": [{"di": "¡Y tú a mí, {tu}!", "tono": "bien"}, {"di": "¡Si nos vimos hace nada!", "si": ["Para mí fue una eternidad.", "Cierto, pero igual."]}]},
+    {"di": "¡{tu}! El día mejora cuando apareces.", "si": [{"di": "Qué cosas dices, {tu}. ¡Hola!", "tono": "bien"}]},
+    {"di": "¡Ahí está {tu}! Mi persona favorita.", "si": [{"di": "¡Y tú la mía!", "tono": "bien"}, {"di": "Eso se lo dices a todo el mundo.", "si": ["¡Mentira! Solo a ti.", "Bueno, pero a ti te lo digo en serio."]}]},
+    {"di": "¡{tu}! Tengo mil cosas que contarte.", "si": [{"di": "¡Empieza ya, que tengo tiempo!", "tono": "bien"}, "¿Mil? Mejor me siento."]},
+    {"di": "Sabía que eras tú. Reconozco tus pasos.", "si": [{"di": "¡Ja! Eso se llama amistad, {tu}.", "tono": "bien"}, {"di": "¿Tan fuerte camino?", "si": ["Como un gólem de hierro.", "Un poquito, sí."]}]}
+  ],
+  "saludo.familia": [
+    {"di": "¡{tu}! ¿Ya comiste?", "si": [{"di": "Todavía no, {tu}.", "si": ["Pues no te descuides. Hay sopa en casa.", "Ay, siempre lo mismo contigo."]}, {"di": "Sí, no te preocupes tanto.", "tono": "bien"}]},
+    {"di": "Hola, {tu}. ¿Todo bien en casa?", "si": [{"di": "Todo bien, {tu}.", "tono": "bien"}, {"di": "Sí, aunque hay que arreglar el techo.", "si": ["Este fin de semana lo vemos.", "¿Otra vez? Yo me encargo."]}]},
+    {"di": "¡{tu}! Qué bueno que te encuentro.", "si": [{"di": "¿Pasó algo?", "si": ["No, solo quería verte.", "Nada, cosas de familia."]}]},
+    {"di": "{tu}, justo pensaba en ti.", "si": [{"di": "¡Y aquí estoy!", "tono": "bien"}]},
+    {"di": "¿Dormiste bien, {tu}?", "si": [{"di": "Como un tronco.", "tono": "bien"}, {"di": "Más o menos. Oí ruidos toda la noche.", "tono": "triste", "si": ["Seguro era el viento.", "Esta noche revisamos la puerta."]}]}
+  ],
+  "saludo.pareja": [
+    {"di": "¡Hola, mi amor!", "si": [{"di": "¡Hola, cariño!", "tono": "bien"}]},
+    {"di": "{tu}... te estaba buscando.", "si": [{"di": "Y yo a ti, {tu}.", "tono": "bien"}, "Pues ya me encontraste."]},
+    {"di": "¡{tu}! ¿Me extrañaste?", "si": [{"di": "Desde que te fuiste.", "tono": "bien"}, "Un poquito. Bueno, muchísimo."]},
+    {"di": "Ahí viene lo mejor de mi día.", "si": [{"di": "¡Qué cosas dices, {tu}!", "tono": "bien"}]}
+  ],
+  "saludo.rival": [
+    {"di": "Ah, eres tú.", "si": ["Sí, yo. Qué suerte la tuya.", {"di": "Yo también preferiría no verte.", "tono": "mal"}]},
+    {"di": "{tu}...", "si": ["{tu}.", {"di": "¿Qué quieres?", "si": ["Nada que tú tengas.", "Solo paso por aquí."]}]},
+    {"di": "Vaya, {tu}. Qué sorpresa.", "si": [{"di": "Ojalá pudiera decir que es buena.", "tono": "mal"}, "Vivo aquí, por si no te acuerdas."]},
+    {"di": "Otra vez tú, {tu}.", "si": [{"di": "Eso mismo pensé yo.", "tono": "mal"}, "El camino es de todos."]},
+    {"di": "Mmm. Hola, {tu}.", "si": ["Hola."]}
+  ],
+  "saludo.mal": [
+    "Hola, {tu}.",
+    {"di": "Ah, {tu}.", "si": ["Hola."]},
+    {"di": "Mmm, hola.", "si": ["Hola, {tu}."]},
+    {"di": "{tu}. ¿Todo bien?", "si": [{"di": "Sí. ¿Por?", "si": ["Por nada. Solo preguntaba."]}, "Todo igual."]}
+  ],
+  "saludo.manana": [
+    {"di": "¡Buenos días, {tu}!", "si": [{"di": "¡Buenos días, {tu}!", "tono": "bien"}, {"di": "Buenos días. ¿Ya desayunaste?", "si": ["¡Claro! Pan con miel.", "Todavía no, voy tarde."]}]},
+    {"di": "Buenos días, {tu}. ¿Dormiste bien?", "si": [{"di": "De maravilla, {tu}. ¿Y tú?", "tono": "bien", "si": ["También, gracias.", "Podría haber dormido más."]}, {"di": "Casi nada. Los phantoms no paraban.", "tono": "triste", "si": ["Conmigo tampoco. ¡Qué noche!", "Tienes que dormir temprano."]}]},
+    {"di": "¡Buen día, {tu}! Hoy madrugamos.", "si": ["Yo todavía estoy durmiendo por dentro.", {"di": "¡Quien madruga encuentra mejor pan!", "tono": "bien"}]},
+    {"di": "¡Arriba ese ánimo, {tu}! Buenos días.", "si": ["Dame media hora y un café.", {"di": "¡Buenos días! Con esa energía, cualquiera.", "tono": "bien"}]}
+  ],
+  "saludo.tarde": [
+    {"di": "¡Buenas tardes, {tu}!", "si": [{"di": "¡Buenas tardes, {tu}!", "tono": "bien"}]},
+    {"di": "Buenas tardes, {tu}. ¿Cómo va el día?", "si": [{"di": "¡Muy bien! ¿Y el tuyo?", "tono": "bien", "si": ["Bien también, por suerte.", "Largo, pero bien."]}, {"di": "Se me está haciendo eterno.", "tono": "triste", "si": ["A mí también, te entiendo.", {"di": "Ya casi termina, ánimo.", "tono": "bien"}]}]},
+    {"di": "Buenas tardes, {tu}. Qué calma, ¿no?", "si": ["Demasiada. Algo va a pasar.", {"di": "Así me gusta.", "tono": "bien"}]},
+    {"di": "¡{tu}! ¿Ya almorzaste?", "si": [{"di": "Hace rato. ¿Y tú?", "si": ["También, comí de más.", "Todavía no, y me suena la panza."]}, "Todavía no, y ya tengo hambre."]}
+  ],
+  "saludo.noche": [
+    {"di": "¡Buenas noches, {tu}!", "si": [{"di": "¡Buenas noches, {tu}!", "tono": "bien"}]},
+    {"di": "Buenas noches, {tu}. Ya es tarde, ¿no?", "si": ["Un poco, pero no tengo sueño.", "Sí, ya casi me voy a dormir."]},
+    {"di": "¿Todavía por aquí, {tu}? Buenas noches.", "si": ["Buenas noches. Me cuesta dormir temprano.", {"di": "Ya me iba. ¿Y tú?", "si": ["También, solo tomaba aire.", "Yo me quedo un rato más."]}]},
+    {"di": "Buenas noches, {tu}. ¿Trajiste antorcha?", "si": ["Siempre llevo una.", {"di": "¡Se me olvidó otra vez!", "si": ["Ten cuidado al volver, entonces.", "Quédate cerca de la luz."]}]}
+  ],
+  "saludo.unirse": [
+    "¿Qué tanto cuentan?",
+    "¡Hola! ¿Me hacen un lugar?",
+    "¿Interrumpo?",
+    "¿De qué me perdí?",
+    "Los oí desde lejos. ¿De qué hablan?",
+    "¡Conque aquí estaba la reunión!",
+    "¿Hay lugar para alguien más?",
+    "Escuché risas y vine corriendo."
+  ],
+  "saludo.bienvenida": [
+    "¡{tu}! Ven, únete.",
+    "Llegas justo a tiempo, {tu}.",
+    "¡Hola, {tu}! Aquí, conversando un rato.",
+    "Claro, {tu}, acércate.",
+    "¡Mientras más, mejor! Ven, {tu}.",
+    "Justo hablábamos de nada importante, {tu}."
+  ],
+  "presentarse": [
+    "Soy {yo}.",
+    "Me llamo {yo}. ¿Y tú?",
+    "Mi nombre es {yo}. Mucho gusto.",
+    "{yo}, para servirte.",
+    "Por cierto, me llamo {yo}.",
+    "Todos me conocen como {yo}."
+  ],
+  "presentarse.oficio": [
+    "Soy {yo}. Trabajo de {oficio}.",
+    "Me llamo {yo} y mi oficio es {oficio}.",
+    "Mucho gusto, soy {yo}. De oficio, {oficio}.",
+    "{yo}. Si preguntas por {oficio}, te mandan conmigo.",
+    "Soy {yo}, de oficio {oficio}. ¿Y tú?"
+  ],
+  "presentarse.respuesta": [
+    "Mucho gusto, {tu}. Yo soy {yo}.",
+    "Un gusto conocerte, {tu}. Soy {yo}.",
+    "Yo me llamo {yo}. Un gusto, {tu}.",
+    "{tu}, ¿eh? Bonito nombre. Yo soy {yo}.",
+    "Encantos de la vida: por fin nos conocemos, {tu}. Soy {yo}."
+  ],
+  "presentarse.respuesta.oficio": [
+    "Mucho gusto, {tu}. Soy {yo}. Trabajo de {oficio}.",
+    "Un gusto, {tu}. Yo soy {yo}, de oficio {oficio}.",
+    "Yo soy {yo}. Mi oficio es {oficio}. ¡Un gusto!",
+    "{tu}, anotado. Yo soy {yo}. Me dedico a esto: {oficio}."
+  ],
+  "preguntar.dia": [
+    {"di": "¿Y qué tal tu día?", "si": [{"di": "Muy bueno. Todo me salió a la primera.", "tono": "bien"}, {"di": "Tranquilo, de los que me gustan.", "tono": "bien"}, {"di": "Largo. Se me juntó todo.", "tono": "triste", "si": [{"di": "Mañana será mejor, ya verás.", "tono": "bien"}, "Hay días así."]}, "Normal, sin sorpresas."]},
+    {"di": "¿Cómo te ha ido últimamente?", "si": [{"di": "Bien, he dormido mejor.", "tono": "bien"}, {"di": "Con muchas preocupaciones.", "tono": "triste", "si": [{"di": "Si necesitas hablar, aquí estoy.", "tono": "bien", "si": ["Gracias, de verdad."]}, "Todos andamos igual, creo."]}, {"di": "Entre el trabajo y la casa, se me va el tiempo.", "si": ["A mí me pasa igual.", "Hay que descansar también."]}]},
+    {"di": "¿Alguna novedad?", "si": [{"di": "Ninguna. Aquí nunca pasa nada.", "si": ["Mejor así, ¿no?", "Eso dices hasta que pasa algo."]}, {"di": "Limpié toda la casa. Eso ya es noticia.", "tono": "bien", "si": ["¡Milagro!", "Ven a limpiar la mía, entonces."]}, {"di": "Vi huellas raras cerca del camino.", "si": [{"di": "¿Huellas de qué?", "si": ["Grandes. Y no eran de vaca.", "No sé, no quise averiguarlo."]}, "Habrá sido un perro."]}]},
+    {"di": "¿Todo bien? Te noto en otro mundo.", "si": [{"di": "Estaba pensando en la cena.", "si": ["Eso sí es importante.", {"di": "¿Y qué va a ser?", "si": ["Sopa. O pan. O las dos cosas.", "Lo que encuentre en el baúl."]}]}, {"di": "Es que casi no dormí.", "tono": "triste", "si": ["Se te nota un poco.", {"di": "Hoy acuéstate temprano.", "tono": "bien"}]}]},
+    {"di": "¿Y tú qué me cuentas?", "si": [{"di": "Hoy vi un arcoíris enorme.", "tono": "bien", "si": ["¡Y yo me lo perdí!", "Eso es buena suerte."]}, {"di": "Que se me perdió una bota.", "si": [{"di": "¿Solo una? ¿Cómo se pierde una bota?", "si": ["Si lo supiera, la tendría puesta.", "Sospecho del zorro."]}, "Revisa debajo de la cama."]}]}
+  ],
+  "preguntar.oficio": [
+    {"di": "¿Cómo va el trabajo?", "si": [{"di": "Muy bien, no me puedo quejar.", "tono": "bien"}, {"di": "Flojo. Hay días en que no viene nadie.", "tono": "triste", "si": [{"di": "Ya vendrán mejores días.", "tono": "bien"}, "Está igual para todos."]}, {"di": "Hay de sobra, para mí y para tres más.", "si": ["Entonces búscate ayuda.", "Mejor que sobre y no que falte."]}]},
+    {"di": "¿Y cómo te va de {su_oficio}?", "si": [{"di": "Me gusta. Cada día es distinto.", "tono": "bien"}, {"di": "A veces pienso en dejarlo.", "tono": "triste", "si": [{"di": "¿En serio? ¿Y qué harías?", "si": ["Ni idea. Por eso sigo aquí.", "Viajar, tal vez."]}, {"di": "¡No! Si lo haces muy bien.", "tono": "bien"}]}, "Va, que ya es bastante."]},
+    {"di": "¿Mucho trabajo hoy?", "si": [{"di": "Muchísimo. No paré ni para comer.", "si": ["Tienes que comer algo.", "Así se te va la vida."]}, {"di": "Poco, por suerte.", "tono": "bien", "si": ["¡Qué envidia!", "Aprovecha para descansar."]}]},
+    {"di": "¿Es difícil trabajar de {su_oficio}?", "si": ["Al principio sí. Después es costumbre.", {"di": "Más de lo que la gente cree.", "tono": "triste", "si": ["Me lo imagino.", "Yo no duraría ni un día."]}, {"di": "Si te gusta, no pesa.", "tono": "bien"}]},
+    {"di": "¿Desde cuándo trabajas de {su_oficio}?", "si": ["Desde que tengo memoria.", {"di": "Hace unos años. Aprendí mirando.", "si": ["Así se aprende mejor.", {"di": "¿Y quién te enseñó?", "si": ["Mi abuelo. Sabía hacer de todo.", "Nadie. Me equivoqué hasta que salió."]}]}]}
+  ],
+  "preguntar.gusto": [
+    "Oye, ¿y a ti qué te gusta hacer?",
+    "¿Qué haces cuando tienes tiempo libre?",
+    "¿Y tú con qué te entretienes?",
+    "Dime algo que te guste mucho.",
+    "Cuando no trabajas, ¿qué haces?",
+    "Si tuvieras el día libre, ¿en qué lo gastarías?"
+  ],
+  "preguntar.plan": [
+    "¿Y ahora a dónde vas?",
+    "¿Qué piensas hacer más tarde?",
+    "¿Tienes planes para luego?",
+    "¿Te queda mucho por hacer hoy?"
+  ],
+  "contar.dia.bien": [
+    {"di": "Hoy ha sido un buen día.", "si": [{"di": "Se te nota en la cara.", "tono": "bien"}, {"di": "¿Pasó algo especial?", "si": ["Nada, y por eso mismo.", "Desayuné bien. A veces basta con eso."]}]},
+    {"di": "Hoy todo me ha salido bien.", "si": [{"di": "¡Que dure!", "tono": "bien"}, {"di": "Ya se te acabará la suerte.", "tono": "mal"}, {"di": "Pásame un poco de esa suerte.", "si": ["¡Toma toda la que quieras!", "Se pega. Quédate cerca."]}]},
+    {"di": "Me levanté con energía hoy.", "si": [{"di": "¿Cuál es el secreto?", "si": ["Dormir antes de medianoche.", "Pan recién hecho y nada de preocupaciones."]}, {"di": "¡Qué bien! Yo sigo dormitando.", "tono": "bien"}]},
+    {"di": "Encontré una moneda vieja en el camino.", "si": [{"di": "¿Y qué vas a hacer con ella?", "si": ["Guardarla. Trae suerte.", "Averiguar de quién era."]}, {"di": "¡Qué suerte la tuya!", "tono": "bien"}]},
+    {"di": "Hoy alguien me sonrió en la calle y me alegró el día.", "si": [{"di": "A veces hace falta tan poco.", "tono": "bien"}, {"di": "¿Quién?", "si": ["No sé, iba de paso.", "Un secreto que me guardo."]}]}
+  ],
+  "contar.dia.mal": [
+    {"di": "Ha sido un día largo.", "si": [{"di": "Ya casi termina. Ánimo.", "tono": "bien"}, "Los míos también se hacen eternos."]},
+    {"di": "Hoy nada me sale bien.", "si": [{"di": "¿Qué pasó?", "si": ["Se me quemó el pan y se me cayó el agua.", "Perdí las llaves. Dos veces."]}, {"di": "Mañana empiezas de cero.", "tono": "bien"}, {"di": "No será para tanto.", "tono": "mal"}]},
+    {"di": "Casi no dormí anoche.", "si": [{"di": "¿Y eso?", "si": ["Ruidos en el techo. Juraría que eran pasos.", "Pensando en cosas que no tienen arreglo."]}, {"di": "Hoy acuéstate temprano, hazme caso.", "tono": "bien"}]},
+    {"di": "Me duele la espalda desde ayer.", "si": [{"di": "¿Cargaste mucho peso?", "si": ["Tres cofres llenos. Mala idea.", "No, dormí en mala postura."]}, {"di": "Agua caliente y descanso, no hay otra.", "tono": "bien"}]},
+    {"di": "Discutí con alguien y me quedé pensando.", "si": [{"di": "¿Fue grave?", "si": [{"di": "No, pero dije cosas que no quería.", "si": [{"di": "Entonces discúlpate. Siempre sirve.", "tono": "bien"}, "El tiempo lo arregla."]}, "Una tontería, ya se me pasará."]}, {"di": "Habla con esa persona, se arregla.", "tono": "bien"}]}
+  ],
+  "contar.oficio.bien": [
+    {"di": "El trabajo va muy bien, por suerte.", "si": [{"di": "¡Me alegro! Te lo mereces.", "tono": "bien"}, {"di": "¿Y a qué se debe?", "si": ["A levantarme temprano, creo.", "A la suerte. Y a no rendirme."]}]},
+    {"di": "Hoy adelanté un montón de trabajo.", "si": [{"di": "¡Entonces descansa!", "tono": "bien"}, {"di": "¿Y te queda mucho?", "si": ["Siempre queda algo.", "Lo de mañana, y ya."]}]},
+    {"di": "Hoy me felicitaron por mi trabajo.", "si": [{"di": "¡Bien merecido!", "tono": "bien"}, {"di": "¿Quién?", "si": ["Una viajera que iba de paso.", "Alguien que nunca felicita a nadie."]}, {"di": "A mí nadie me felicita.", "tono": "mal", "si": ["Pues yo te felicito.", "Todo llega."]}]},
+    {"di": "Estoy enseñándole mi oficio a alguien.", "si": [{"di": "¿Y aprende?", "si": ["Rápido. Pronto me va a superar.", "Despacio, pero con ganas."]}, {"di": "Eso habla bien de ti.", "tono": "bien"}]}
+  ],
+  "contar.oficio.mal": [
+    {"di": "El trabajo está flojo estos días.", "si": [{"di": "Ya va a mejorar.", "tono": "bien"}, "Para mí también. Será la época."]},
+    {"di": "Trabajar de {oficio} cansa más de lo que parece.", "si": [{"di": "¿Qué es lo más pesado?", "si": ["Que nadie se da cuenta.", "Las horas de pie."]}, {"di": "Se nota que le pones ganas.", "tono": "bien"}]},
+    {"di": "Hoy hubo tanto trabajo que ni comí.", "si": [{"di": "¡Pero come algo! Así no se puede.", "tono": "bien"}, "A mí me pasó ayer."]},
+    {"di": "Se me rompió mi mejor herramienta.", "si": [{"di": "¿Y se puede arreglar?", "si": ["Dicen que con un yunque, sí.", "No creo. Era muy vieja."]}, {"di": "Uf, eso duele.", "tono": "triste"}]}
+  ],
+  "contar.sin_oficio": [
+    {"di": "Ayudo por aquí y por allá.", "si": [{"di": "Eso también es trabajo.", "tono": "bien"}, {"di": "¿En qué ayudas?", "si": ["Cargo cosas, cuido animales, lo que salga.", "Hoy arreglé una cerca."]}]},
+    {"di": "Todavía busco a qué dedicarme.", "si": [{"di": "¿Y qué te gustaría?", "si": ["Algo al aire libre.", "Algo donde no haya que madrugar."]}, {"di": "No hay prisa. Ya aparecerá.", "tono": "bien"}]},
+    {"di": "Hoy me tocó hacer mandados.", "si": [{"di": "¿Muchos?", "si": ["Crucé el pueblo cuatro veces.", "Dos, pero con lluvia hubieran sido más."]}, "Al menos caminas."]}
+  ],
+  "contar.plan": [
+    {"di": "Más tarde voy a {plan}.", "si": [{"di": "¡Qué bien suena!", "tono": "bien"}, {"di": "¿Y después?", "si": ["Después, lo que salga.", "Tampoco hay que planearlo todo."]}]},
+    {"di": "Luego quiero {plan}.", "si": ["Yo ni sé qué haré luego.", {"di": "Te lo has ganado.", "tono": "bien"}]},
+    {"di": "Hoy todavía me falta {plan}.", "si": [{"di": "Entonces no te quito mucho tiempo.", "si": ["Tranquilidad, todavía hay tiempo.", "No, si me hace bien conversar."]}, "El día no alcanza para nada."]},
+    {"di": "Después de esto me toca {plan}.", "si": [{"di": "¡Que te vaya bien!", "tono": "bien"}, "Yo a esa hora ya no sirvo para nada."]}
+  ],
+  "contar.sin_plan": [
+    {"di": "La verdad, no tengo planes.", "si": [{"di": "Los mejores días son así.", "tono": "bien"}, "Algo saldrá."]},
+    {"di": "Ya veré qué hago luego.", "si": ["Así vivo yo también.", "¡Qué envidia no tener prisa!"]},
+    {"di": "Creo que solo voy a descansar.", "si": [{"di": "Buena idea.", "tono": "bien"}, {"di": "¿Descansar de qué?", "si": ["¡De todo!", "De gente preguntona. Es broma."]}]}
+  ],
+  "contar.lluvia": [
+    {"di": "Esta lluvia no para.", "si": ["Los techos ya no aguantan.", {"di": "Dicen que sigue hasta mañana.", "si": [{"di": "¿Quién lo dice?", "si": ["A quien le duele la rodilla.", "Las ranas. Nunca fallan."]}, "Ojalá se equivoquen."]}]},
+    {"di": "Con esta lluvia se me empaparon los zapatos.", "si": [{"di": "Ponlos cerca de la fogata.", "tono": "bien"}, "A mí, hasta los calcetines."]},
+    {"di": "A los cultivos les hacía falta esta agua.", "si": [{"di": "¡Y a los pozos también!", "tono": "bien"}, "Sí, pero ya fue suficiente."]},
+    {"di": "Me gusta el sonido de la lluvia.", "si": [{"di": "A mí me da sueño, del bueno.", "tono": "bien"}, {"di": "A mí me recuerda las goteras.", "si": ["¡Arregla ese techo!", "Pon un caldero y listo."]}]},
+    {"di": "Ojalá escampe pronto.", "si": ["Mira allá, parece que se abre el cielo.", "Lo dudo. Está todo gris."]},
+    {"di": "Con lluvia no se puede hacer fogata.", "si": ["Entonces, a comer frío.", "Bajo techo sí. Con cuidado."]}
+  ],
+  "contar.tormenta": [
+    {"di": "¿Oíste ese trueno?", "si": [{"di": "¡Casi se me sale el corazón!", "tono": "triste"}, "Lo sentí hasta en los dientes."]},
+    {"di": "Esta tormenta da miedo.", "si": [{"di": "Aquí bajo techo no pasa nada.", "tono": "bien"}, {"di": "¿Miedo? A mí me gusta mirarla.", "si": ["¡Estás mal de la cabeza!", "De lejos, puede ser."]}]},
+    {"di": "Con estos rayos, mejor lejos de los árboles.", "si": ["Y de las torres de hierro.", {"di": "Buen consejo.", "tono": "bien"}]},
+    {"di": "Dicen que si un rayo cae en un cerdo, se transforma.", "si": ["¡No me digas eso, que tengo dos!", {"di": "Eso es un cuento.", "si": ["Yo conozco a quien lo vio.", "Prefiero no comprobarlo."]}]}
+  ],
+  "contar.nieve": [
+    {"di": "¡Qué frío hace!", "si": ["No siento la nariz.", {"di": "Ven, acércate al fuego.", "tono": "bien"}]},
+    {"di": "La nieve se ve bonita, pero congela.", "si": ["Bonita desde la ventana.", {"di": "¡Hagamos un gólem de nieve!", "tono": "bien", "si": ["¡Yo busco la calabaza!", "Yo pongo la bufanda."]}]},
+    {"di": "Se me están durmiendo las manos del frío.", "si": [{"di": "Toma, usa mis guantes un rato.", "tono": "bien", "si": ["¡Gracias! Qué detalle."]}, "Frótalas rápido, así."]},
+    {"di": "Hoy el camino está lleno de hielo.", "si": [{"di": "Ya me caí dos veces.", "si": [{"di": "¡Ay! ¿Te hiciste daño?", "si": ["Solo en el orgullo.", "Un moretón, nada más."]}, "Camina como pingüino, funciona."]}, "Entonces hoy, despacito."]}
+  ],
+  "contar.calor": [
+    {"di": "Qué calor hace hoy.", "si": ["Hasta los cactus piden sombra.", "Yo ya me tomé tres cantimploras."]},
+    {"di": "Con este sol, solo pienso en agua fresca.", "si": [{"di": "Conozco un pozo cerca de aquí.", "tono": "bien"}, "Y en una rebanada de melón."]},
+    {"di": "Aquí no crece ni la sombra.", "si": ["Por eso hay que caminar temprano.", "Algún día alguien plantará un árbol."]},
+    {"di": "La arena quema hasta con zapatos.", "si": ["Yo camino saltando.", "De noche es otra cosa. Hasta frío hace."]}
+  ],
+  "contar.despejado": [
+    {"di": "Qué bonito día, ¿no?", "si": [{"di": "Precioso. Dan ganas de no hacer nada.", "tono": "bien"}, {"di": "Sí, aunque prefiero cuando está nublado.", "si": [{"di": "¿En serio? ¿Por qué?", "si": ["Porque el sol me da sueño.", "No sé, es más tranquilo."]}, "Hay gustos para todo."]}]},
+    {"di": "Hoy el cielo está clarísimo.", "si": ["Se ve hasta la montaña.", {"di": "Buen día para caminar.", "tono": "bien"}]},
+    {"di": "Con este clima dan ganas de salir a explorar.", "si": [{"di": "¡Pues vamos un día de estos!", "tono": "bien"}, "A mí me dan ganas de una siesta."]},
+    {"di": "Las nubes hoy parecen animales.", "si": [{"di": "¿Dónde?", "si": ["Ahí. Esa es una oveja.", "Mira esa: un creeper acostado."]}, {"di": "¡Es verdad! Esa parece un pollo.", "tono": "bien"}]},
+    {"di": "Buen día para lavar la ropa.", "si": [{"di": "¡Se me olvidó la mía en el río!", "si": ["¡Corre, que se la lleva!", "Ya la habrá estrenado un pez."]}, "Mañana sin falta lavo yo."]}
+  ],
+  "contar.noche": [
+    {"di": "Mira cuántas estrellas.", "si": [{"di": "Son hermosas.", "tono": "bien"}, {"di": "Dicen que cada una es un mundo.", "si": ["Imagínate vivir allá.", "Pues que vengan a visitarnos."]}]},
+    {"di": "De noche mejor no salir del pueblo.", "si": ["Yo no salgo ni por esmeraldas.", "Con antorcha y espada, se puede."]},
+    {"di": "Anoche oí ruidos raros afuera.", "si": [{"di": "¿Como qué ruidos?", "si": [{"di": "Como alguien arrastrando los pies.", "si": [{"di": "No me digas eso antes de dormir.", "tono": "triste"}, "Un zombi. Cierra bien la puerta."]}, "Como un susurro. No quise mirar."]}, "Sería un gato."]},
+    {"di": "La luna está enorme hoy.", "si": ["Con luna llena salen más criaturas.", {"di": "Alumbra tanto que no hace falta antorcha.", "tono": "bien"}]},
+    {"di": "De noche el pueblo parece otro.", "si": [{"di": "Más tranquilo. Me gusta.", "tono": "bien"}, "A mí me da un poco de escalofrío."]}
+  ],
+  "gusto.comida": [
+    {"di": "Aprendí una receta nueva de pastel de calabaza.", "si": [{"di": "¡Tienes que darme a probar!", "tono": "bien", "si": ["Mañana te guardo un pedazo.", "Solo si traes la leche."]}, {"di": "¿Cuál es el secreto?", "si": ["Mucha azúcar y poca prisa.", "Si te lo digo, ya no es secreto."]}]},
+    {"di": "No hay nada como el pan recién hecho.", "si": [{"di": "¡Y con mantequilla!", "tono": "bien"}, {"di": "Yo prefiero las papas asadas.", "si": ["Juntas también son buenas.", "Respetable, pero no."]}]},
+    {"di": "Hoy soñé con un estofado de conejo.", "si": [{"di": "¿Y te despertaste con hambre?", "si": ["Me comí tres zanahorias en sueños.", "Casi muerdo la almohada."]}, {"di": "Pobres conejos.", "tono": "mal"}]},
+    {"di": "El secreto de una buena sopa es la paciencia.", "si": ["Por eso a mí nunca me sale.", {"di": "Y un buen hueso.", "tono": "bien"}]},
+    {"di": "Creo que podría vivir solo de galletas.", "si": [{"di": "¿Y las verduras?", "si": ["El trigo es una planta. Cuenta.", "Las calabazas también cuentan si van en pastel."]}, {"di": "¡Y yo! Hagamos ese pueblo.", "tono": "bien"}]},
+    {"di": "Una vez comí carne de un zombi por error.", "si": [{"di": "¿¡Y qué tal!?", "si": ["No preguntes. Nunca preguntes.", "Hambre. Me dio más hambre."]}, {"di": "Eso no me lo cuentes mientras como.", "tono": "mal"}]},
+    {"di": "Probé las bayas brillantes de las cuevas.", "si": [{"di": "¿Y a qué saben?", "si": ["A miel con piedra.", "Dulces. Y se te ilumina la boca."]}, {"di": "¿Bajaste a una cueva solo por comida?", "si": ["Por la comida se hace todo.", "Valió cada murciélago."]}]},
+    {"di": "El pescado a la brasa es otra cosa.", "si": [{"di": "Con limón, mejor todavía.", "tono": "bien"}, "A mí me da pereza quitarle las espinas."]}
+  ],
+  "gusto.musica": [
+    {"di": "No me puedo sacar una canción de la cabeza.", "si": [{"di": "¿Cuál?", "si": ["La que tocan con las campanas. Tin, tin, tón.", "No sé el nombre. Solo el estribillo."]}, {"di": "Cántala, así me la pegas.", "si": ["Mejor no, que asusto a las gallinas.", "¡La, la, la! Ya, es tuya."]}]},
+    {"di": "Encontré un disco viejísimo.", "si": [{"di": "¿Y suena?", "si": ["Con mucho ruido, pero suena.", "Suena raro. Como alguien corriendo."]}, {"di": "¡Tenemos que oírlo!", "tono": "bien"}]},
+    {"di": "Quiero aprender a tocar algo.", "si": [{"di": "¿Qué te gustaría?", "si": ["La flauta. Cabe en el bolsillo.", "El tambor. Es para mis nervios."]}, {"di": "¡Hazlo! Nunca es tarde.", "tono": "bien"}]},
+    {"di": "Este pueblo necesita más música.", "si": [{"di": "¡Hagamos una fiesta!", "tono": "bien", "si": ["¡Yo llevo los bloques musicales!", "Solo falta que alguien sepa tocar."]}, "Hoy canta el gallo, no te quejes."]},
+    {"di": "Dicen que los loros bailan si pones un disco.", "si": [{"di": "¡Quiero ver eso!", "tono": "bien"}, "Más ritmo que yo sí tienen."]},
+    {"di": "Anoche alguien cantaba junto al fuego.", "si": [{"di": "Fui yo. Perdón.", "tono": "triste", "si": ["¡Cantas bien! Sigue así.", "Ah... tenía mucho sentimiento."]}, {"di": "¿Y cantaba bien?", "si": ["Digamos que cantaba con ganas.", "Precioso. Me dormí escuchando."]}]}
+  ],
+  "gusto.pesca": [
+    {"di": "Ayer casi saco un pez enorme.", "si": [{"di": "¿Casi? ¿Qué pasó?", "si": ["Me rompió la caña y se fue.", "Se me resbaló de las manos.", "Me asustó una rana y lo solté."]}, {"di": "Siempre dicen que era enorme.", "tono": "mal", "si": ["¡Era así de grande, te lo juro!", "Un día te traigo la prueba."]}]},
+    {"di": "Pescar me calma los nervios.", "si": [{"di": "A mí me pasa caminando.", "tono": "bien"}, {"di": "¿No te aburres?", "si": ["Aburrirse también es bueno.", "Nunca. El agua siempre dice algo."]}]},
+    {"di": "Dicen que en el río a veces salen libros encantados.", "si": [{"di": "¿Y tú has sacado alguno?", "si": ["Uno, pero estaba todo mojado.", "Todavía no. Botas viejas, sí."]}, {"di": "¿Quién tira un libro al río?", "si": ["Alguien que no pagó en la biblioteca.", "Es un misterio del que vivo."]}]},
+    {"di": "Con lluvia los peces pican más rápido.", "si": [{"di": "¡No lo sabía!", "tono": "bien"}, {"di": "¿Y vale la pena mojarse?", "si": ["Por un salmón, sí.", "Pregúntale a mi resfriado."]}]},
+    {"di": "Una vez pesqué una silla de montar.", "si": [{"di": "¿Y el caballo?", "si": ["¡Eso mismo me pregunté yo!", "No picó."]}, {"di": "¡Esa sí es buena pesca!", "tono": "bien"}]},
+    {"di": "El mejor momento para pescar es al amanecer.", "si": ["A esa hora yo ni existo.", {"di": "Llévame un día.", "tono": "bien", "si": ["Trato hecho. Trae abrigo.", "Eso sí: hay que estar en silencio."]}]},
+    {"di": "Vi un pez globo inflado en la orilla.", "si": [{"di": "No lo toques nunca.", "tono": "mal"}, {"di": "¿Y qué hiciste?", "si": ["Lo devolví al agua con un palo.", "Lo miré. Él me miró. Me fui."]}]}
+  ],
+  "gusto.jardin": [
+    {"di": "Mis flores ya están abriendo.", "si": [{"di": "¿De qué color salieron?", "si": ["Rojas y azules. Una quedó violeta.", "Blancas todas. Yo quería amarillas."]}, {"di": "Un día paso a verlas.", "tono": "bien"}]},
+    {"di": "Planté girasoles cerca de la casa.", "si": [{"di": "Esos siempre miran al sol.", "tono": "bien"}, {"di": "¿Y las ovejas no se los comen?", "si": ["Por eso puse una cerca.", "Todavía no se han enterado."]}]},
+    {"di": "El secreto es el polvo de hueso.", "si": [{"di": "¿Y de dónde sacas los huesos?", "si": ["De los esqueletos. Tienen de sobra.", "Mejor no preguntes."]}, {"di": "Voy a probarlo con mis tomates.", "tono": "bien"}]},
+    {"di": "Hablarles a las plantas funciona, en serio.", "si": [{"di": "¿Y qué les dices?", "si": ["Que crezcan. Con cariño.", "Chismes, sobre todo."]}, {"di": "Lo tuyo ya es preocupante.", "tono": "mal"}]},
+    {"di": "Se me metió un conejo en el huerto.", "si": [{"di": "¿Y se comió algo?", "si": ["Todas las zanahorias. Todas.", "Nada, solo vino a mirar."]}, {"di": "¡Pero son tan lindos!", "tono": "bien"}]},
+    {"di": "Quiero hacer un túnel de rosas.", "si": [{"di": "Quedaría hermoso.", "tono": "bien"}, "Cuidado con las espinas."]},
+    {"di": "Las calabazas me salieron gigantes este año.", "si": [{"di": "¿Cómo de gigantes?", "si": ["Me puse una de sombrero y me quedó grande.", "Una no pasó por la puerta."]}, "Guárdame una para pastel."]}
+  ],
+  "gusto.animales": [
+    {"di": "Hoy un zorro se me quedó mirando.", "si": [{"di": "¿Y qué hiciste?", "si": ["Le di una baya. Ahora me sigue.", "Nada. Los dos nos quedamos quietos."]}, "Cuida tus gallinas, entonces."]},
+    {"di": "Quiero adoptar un gato.", "si": [{"di": "¡Y ahuyenta a los creepers!", "tono": "bien"}, {"di": "¿De qué color?", "si": ["Negro. Dicen que da mala suerte, pero no creo.", "El que me quiera a mí."]}]},
+    {"di": "Las ovejas son más listas de lo que parecen.", "si": [{"di": "¿Por qué lo dices?", "si": ["La mía aprendió a abrir la puerta.", "Siempre saben quién trae trigo."]}, "Pues parecen bastante despistadas."]},
+    {"di": "Un perro me siguió casi hasta la casa.", "si": [{"di": "¿Y te lo quedaste?", "si": ["No, tenía collar.", "Duerme en mi cama. Yo, en el suelo."]}, {"di": "¡Te eligió a ti!", "tono": "bien"}]},
+    {"di": "Las abejas son muy tranquilas si no las molestas.", "si": [{"di": "¿Y si las molestas?", "si": ["Corre. Hacia el agua.", "Lo sabes por tres días."]}, {"di": "Y sin ellas no hay miel.", "tono": "bien"}]},
+    {"di": "Mi gallina puso un huevo en mi bota.", "si": [{"di": "¿Y te diste cuenta antes de ponértela?", "si": ["No. No me di cuenta.", "Por suerte, sí."]}, {"di": "¡Desayuno a domicilio!", "tono": "bien"}]},
+    {"di": "Vi un ajolote azul en una cueva.", "si": [{"di": "¿Azul? Eso casi nadie lo ha visto.", "si": ["Fue un segundo, pero lo vi.", "Por eso no se lo cuento a cualquiera."]}]},
+    {"di": "El caballo de la entrada no me quiere.", "si": [{"di": "¿Le llevaste manzanas?", "si": ["Se las comió y me dio la espalda.", "No. Buena idea."]}, "Los caballos saben juzgar a la gente."]}
+  ],
+  "gusto.aventuras": [
+    {"di": "Un día voy a llegar al Nether.", "si": [{"di": "¡Ahí no se vuelve!", "tono": "mal"}, {"di": "¿Y qué quieres ver allá?", "si": ["Los ríos de lava. Dicen que son inmensos.", "Los piglins. Me hacen gracia."]}]},
+    {"di": "Dicen que hay un templo perdido en la selva.", "si": [{"di": "¿Y sabes cómo llegar?", "si": ["Más o menos. Hacia donde sale el sol.", "Si supiera, no estaría perdido."]}, "Con trampas, seguro."]},
+    {"di": "Encontré un mapa medio roto.", "si": [{"di": "¿Será de un tesoro?", "si": ["Tiene una equis. Algo es.", "O la lista de compras de alguien."]}, {"di": "¿Me dejas verlo?", "si": ["Otro día, que no lo traigo.", "Si guardas el secreto."]}]},
+    {"di": "Una vez dormí en una cueva.", "si": [{"di": "¿Y qué tal?", "si": ["No dormí. Esa es la verdad.", "Bien, hasta que oí un silbido."]}, {"di": "¡Qué valor!", "tono": "bien"}]},
+    {"di": "Quiero cruzar el océano en bote.", "si": [{"di": "¿Con quién?", "si": ["Con quien no se maree.", "A solas. O contigo, si te animas."]}, {"di": "Te vas a perder.", "tono": "mal"}]},
+    {"di": "Me contaron que hay ciudades en el fin del mundo.", "si": [{"di": "¿Y vive alguien?", "si": ["Nadie. Eso es lo raro.", "Cajas que flotan, dicen."]}, "No todo lo que cuentan es cierto."]},
+    {"di": "Subí a la montaña más alta solo para ver el amanecer.", "si": [{"di": "¿Y valió la pena?", "tono": "bien", "si": ["Cada paso.", "Hacía tanto frío que lo vi temblando."]}, "Yo me canso subiendo la escalera."]}
+  ],
+  "gusto.libros": [
+    {"di": "Estoy leyendo un libro sobre barcos hundidos.", "si": [{"di": "¿Y hay tesoros?", "si": ["En el tercer capítulo. No te cuento más.", "Sí, y fantasmas."]}, {"di": "¿Me lo prestas cuando termines?", "tono": "bien", "si": ["Si me lo devuelves sin manchas.", "¡Claro!"]}]},
+    {"di": "Anoche leí hasta que se acabó la vela.", "si": [{"di": "¿Tan bueno estaba?", "si": ["No podía soltarlo.", "Solo quería saber quién era el culpable."]}, "Te vas a quedar sin ojos."]},
+    {"di": "Un buen libro vale más que un diamante.", "si": [{"di": "Pero el diamante se cambia por muchos libros.", "si": ["Mmm. No lo había pensado.", "Eso es hacer trampa."]}, {"di": "¡Totalmente!", "tono": "bien"}]},
+    {"di": "Leí que antes había ciudades bajo la tierra.", "si": [{"di": "¿Y qué les pasó?", "si": ["Nadie lo sabe. Faltan páginas.", "Hicieron demasiado ruido, dice el libro."]}, "Con razón se oyen cosas en las cuevas."]},
+    {"di": "Quiero escribir un libro sobre este pueblo.", "si": [{"di": "¿Y yo salgo?", "si": ["En el capítulo de los personajes raros.", "¡Claro! Pero cambio los nombres."]}, {"di": "¡Yo sería la primera persona en leerlo!", "tono": "bien"}]},
+    {"di": "El último libro que leí me hizo llorar.", "si": [{"di": "¿De qué trataba?", "si": ["De un perro que esperaba en la puerta.", "De una despedida."]}, {"di": "Esos son los mejores.", "tono": "bien"}]}
+  ],
+  "gusto.construir": [
+    {"di": "Estoy pensando en agrandar mi casa.", "si": [{"di": "¿Más grande todavía?", "si": ["Una habitación más, para los cofres.", "Quiero una torre. Pequeña."]}, {"di": "Si necesitas ayuda, avísame.", "tono": "bien"}]},
+    {"di": "La piedra lisa combina con todo.", "si": [{"di": "Es aburrida.", "tono": "mal", "si": ["Es elegante, que no es lo mismo.", "Tú pintarías todo de rosado."]}, "Con madera oscura queda mejor."]},
+    {"di": "Un techo bien hecho cambia una casa entera.", "si": [{"di": "El mío tiene goteras.", "si": ["Paso un día y lo vemos.", "Entonces hay que cambiarlo ya."]}, {"di": "Totalmente de acuerdo.", "tono": "bien"}]},
+    {"di": "Quiero construir un puente sobre el río.", "si": [{"di": "¡Hace mucha falta!", "tono": "bien"}, {"di": "¿De madera o de piedra?", "si": ["De piedra. Que dure más que yo.", "De madera, que es más cálido."]}]},
+    {"di": "Medí mal y la puerta me quedó en el aire.", "si": [{"di": "¿Y cómo entras?", "si": ["Con mucho impulso.", "Puse una escalera. Ahora es un balcón."]}, {"di": "Di que es un estilo nuevo.", "tono": "broma"}]},
+    {"di": "Hoy vi la casa más fea de mi vida.", "si": [{"di": "¿De quién?", "si": ["No lo digo. Vive cerca.", "Prefiero no hacer enemigos."]}, {"di": "La tuya no es un palacio.", "tono": "mal"}]},
+    {"di": "Las ventanas grandes alegran cualquier casa.", "si": [{"di": "Y dejan ver a los zombis.", "si": ["Por eso existen las cortinas.", "Saludo y sigo cenando."]}, {"di": "La luz lo es todo.", "tono": "bien"}]}
+  ],
+  "gusto.negocios": [
+    {"di": "Las esmeraldas no crecen en los árboles.", "si": ["Si crecieran, ya habría hecho un huerto.", {"di": "Bien dicho.", "tono": "bien"}]},
+    {"di": "Hoy cerré un buen trato.", "si": [{"di": "¿Qué cambiaste?", "si": ["Veinte palos por una esmeralda.", "Un consejo. Y me pagaron."]}, {"di": "¡Invitas tú, entonces!", "tono": "bien", "si": ["¡Hecho! Pero algo barato.", "Tampoco fue para tanto."]}]},
+    {"di": "Compra barato, vende caro: ese es el truco.", "si": [{"di": "¿Y si nadie compra?", "si": ["Entonces lo llamas antigüedad.", "Esperas. La paciencia también vale."]}, {"di": "Con razón tus precios.", "tono": "mal"}]},
+    {"di": "Estoy ahorrando para algo grande.", "si": [{"di": "¿Se puede saber qué es?", "si": ["Mi propia tienda.", "Todavía no. Da mala suerte contarlo."]}, {"di": "¡Vas a lograrlo!", "tono": "bien"}]},
+    {"di": "Un mercader me quiso vender arena por oro.", "si": [{"di": "¿Y le compraste?", "si": ["Un poquito. Era muy convincente.", "¡Claro que no! Bueno... un puñado."]}, "Y siempre alguien cae."]},
+    {"di": "La gente ya no regatea como antes.", "si": [{"di": "Yo sí. ¿Me lo dejas en la mitad?", "si": ["¡Ni en broma!", "¡Si ni sabes qué vendo!"]}, {"di": "Era todo un arte.", "tono": "bien"}]}
+  ],
+  "gusto.historias": [
+    {"di": "¿Has oído la historia de la mina abandonada?", "si": [{"di": "No. ¿Qué pasó ahí?", "si": [{"di": "Entraron cinco y salieron seis.", "si": [{"di": "¡Qué escalofrío!", "tono": "triste"}, {"di": "¿Y quién era el sexto?", "si": ["Nadie lo sabe. Nunca habló.", "Eso mismo preguntaron los otros cinco."]}]}, {"di": "Dicen que alguien sigue picando de noche.", "si": ["Será el eco.", {"di": "Hoy no duermo.", "tono": "triste"}]}]}, {"di": "Cien veces, pero cuéntala otra vez.", "si": ["Entraron cinco y salieron seis."]}]},
+    {"di": "Cuentan que aquí antes hubo una batalla.", "si": [{"di": "¿Contra quién?", "si": ["Contra unos saqueadores. Ganó el pueblo.", "Nadie se acuerda. Eso es lo triste."]}, "Por eso aparecen tantas flechas."]},
+    {"di": "Mi abuela decía que las cuevas susurran.", "si": [{"di": "¿Y qué dicen?", "si": ["Tu nombre. Si te quedas mucho rato.", "Ella decía que piden silencio."]}, {"di": "Las abuelas siempre tienen razón.", "tono": "bien"}]},
+    {"di": "Hay quien vio a alguien sin rostro en la niebla.", "si": [{"di": "Yo por la niebla no camino.", "tono": "triste"}, {"di": "Sería la niebla misma.", "si": ["Eso quiero creer.", "La niebla no saluda con la mano."]}]},
+    {"di": "Dicen que en el pozo vive algo.", "si": [{"di": "Una rana, seguramente.", "si": ["Una rana no se ríe.", "Ojalá."]}, {"di": "¿Y seguimos tomando de esa agua?", "si": ["Mientras no se queje.", "¡Está muy buena!"]}]},
+    {"di": "El herrero viejo juraba que un enderman le devolvió su puerta.", "si": [{"di": "¿Devolverla? Eso sí es raro.", "si": ["Con todo y bisagras.", "Le había quedado chica, parece."]}, {"di": "¡Hasta ellos tienen modales!", "tono": "bien"}]}
+  ],
+  "oficio.pescador": [
+    {"di": "Hoy rompí dos cañas en una mañana.", "si": [{"di": "¿Dos? ¿Con qué estabas pescando?", "si": ["Con mala suerte.", "Algo grande anda en ese río."]}, {"di": "Yo te consigo hilo.", "tono": "bien"}]},
+    {"di": "Los salmones están subiendo el río.", "si": [{"di": "¡Hoy se come bien, entonces!", "tono": "bien"}, {"di": "¿Y son muchos?", "si": ["Tantos que se empujan.", "Suficientes para todo el pueblo."]}]},
+    {"di": "Tengo olor a pescado hasta en los sueños.", "si": [{"di": "Se nota un poquito.", "si": ["¡Qué sinceridad!", "Y eso que me bañé."]}, {"di": "Es el olor del trabajo honrado.", "tono": "bien"}]},
+    {"di": "La red se me enredó con una tortuga.", "si": [{"di": "¿Y está bien?", "si": ["Sí, se fue nadando y enojada.", "La tortuga está bien. La red, no."]}]},
+    {"di": "Hoy el río estuvo vacío.", "si": [{"di": "Mañana pican, ya verás.", "tono": "bien"}, {"di": "¿Cambiaste de carnada?", "si": ["Probé con pan. Se lo comieron los patos.", "No, pero no es mala idea."]}]}
+  ],
+  "oficio.panadero": [
+    {"di": "Me levanto cuando todavía es de noche para amasar.", "si": ["Yo no podría.", {"di": "Y todo el pueblo te lo agradece.", "tono": "bien"}]},
+    {"di": "Hoy el pan salió perfecto.", "si": [{"di": "Lo olí desde mi casa.", "tono": "bien"}, {"di": "¿Queda algo?", "si": ["Para ti, siempre.", "Voló en una hora."]}]},
+    {"di": "Se me quemó una hornada entera.", "si": [{"di": "¿Y qué hiciste con ella?", "si": ["Los cerdos están felices.", "La vendí como pan rústico."]}, {"di": "¡Qué lástima!", "tono": "triste"}]},
+    {"di": "El trigo está caro este mes.", "si": [{"di": "¿Y por qué?", "si": ["Por la lluvia. O eso dicen.", "Porque todos quieren galletas."]}, "Todo está caro."]},
+    {"di": "Inventé un pan con semillas de calabaza.", "si": [{"di": "¡Quiero probarlo!", "tono": "bien"}, {"di": "¿Y se vende?", "si": ["Todavía no. La gente desconfía.", "¡Más que el normal!"]}]}
+  ],
+  "oficio.herrero": [
+    {"di": "Hoy hice tres espadas y una herradura.", "si": [{"di": "¿Esperamos una guerra?", "si": ["No, pero hay quien duerme mejor así.", "La herradura es la importante."]}, {"di": "¡Qué brazos debes tener!", "tono": "bien"}]},
+    {"di": "El yunque ya tiene más años que yo.", "si": ["Los de antes sí duraban.", {"di": "¿Y no piensas cambiarlo?", "si": ["¡Jamás! Es de la familia.", "Cuando se parta en dos."]}]},
+    {"di": "Alguien me pidió una armadura para su gallina.", "si": [{"di": "¿Y se la hiciste?", "si": ["Claro. Le quedó pintada.", "Le estoy tomando las medidas."]}, {"di": "¡Quiero verla!", "tono": "bien"}]},
+    {"di": "El fuego de la fragua no perdona.", "si": [{"di": "¿Te quemaste?", "si": ["Nada que no me haya pasado antes.", "Las cejas. Ya crecerán."]}, {"di": "Ten cuidado, por favor.", "tono": "bien"}]},
+    {"di": "El hierro de esta zona es muy bueno.", "si": [{"di": "¿Mejor que el de las montañas?", "si": ["Más limpio. Se nota al golpearlo.", "Igual, pero este queda más cerca."]}]}
+  ],
+  "oficio.granjero": [
+    {"di": "Las papas vinieron buenas este año.", "si": [{"di": "¡Benditas papas!", "tono": "bien"}, {"di": "¿Y las zanahorias?", "si": ["Las zanahorias se las ganó el conejo.", "También, pero chiquitas."]}]},
+    {"di": "Me levanté y había una vaca en mi cocina.", "si": [{"di": "¿Y qué hacía ahí?", "si": ["Mirarme. Como si yo fuera la visita.", "Buscar pan, creo."]}, {"di": "Tenía hambre y vio la mesa puesta.", "tono": "broma"}]},
+    {"di": "Alguien saltó sobre mis cultivos.", "si": [{"di": "¡Eso no se hace!", "tono": "mal"}, {"di": "¿Y sabes quién fue?", "si": ["Tengo un sospechoso. Tiene pies grandes.", "Todavía no, pero dejó huellas."]}]},
+    {"di": "El espantapájaros ya no asusta a nadie.", "si": [{"di": "Ponle una calabaza en la cabeza.", "si": ["Ya la tiene. Los cuervos la adoran.", "Buena idea."]}, "Ponte tú un rato."]},
+    {"di": "Nacieron dos terneros anoche.", "si": [{"di": "¡Qué alegría!", "tono": "bien"}, {"di": "¿Ya tienen nombre?", "si": ["Uno es Barro. Adivina por qué.", "Todavía no. Se aceptan ideas."]}]}
+  ],
+  "oficio.guardia": [
+    {"di": "Anoche espanté a tres zombis.", "si": [{"di": "Duermo mejor sabiendo que estás ahí.", "tono": "bien"}, {"di": "¿Sin ayuda?", "si": ["Con mi espada y mucho ruido.", "El tercero se cayó al pozo. Cuenta igual."]}]},
+    {"di": "La noche estuvo tranquila.", "si": [{"di": "Así me gusta.", "tono": "bien"}, {"di": "Demasiado tranquila, ¿no?", "si": ["No digas eso, que atraes problemas.", "Eso pensé yo también."]}]},
+    {"di": "Vi movimiento cerca del bosque.", "si": [{"di": "¿Bandidos?", "si": ["Podría ser. Hay que estar alerta.", "Eran ciervos... o lo que sea."]}, {"di": "¡Voy a cerrar las ventanas!", "tono": "triste"}]},
+    {"di": "Estas botas me están matando.", "si": [{"di": "Quítatelas un rato.", "si": ["Justo entonces atacarían.", "Lo haría, pero no huele bien."]}, {"di": "Pide unas nuevas, te las mereces.", "tono": "bien"}]},
+    {"di": "Nadie saluda a los guardias.", "si": [{"di": "¡Yo sí! Hola, {tu}.", "tono": "bien"}, {"di": "Es que dan un poco de miedo.", "si": ["¡Si soy un pan de Dios!", "Es la cara de trabajo."]}]}
+  ],
+  "oficio.minero": [
+    {"di": "Hoy encontré una veta de hierro enorme.", "si": [{"di": "¡Qué buena noticia!", "tono": "bien"}, {"di": "¿Y la sacaste toda?", "si": ["Me falta la mitad.", "Se me rompió el pico antes."]}]},
+    {"di": "Allá abajo se pierde la noción del tiempo.", "si": [{"di": "¿Y cómo sabes cuándo salir?", "si": ["Cuando me suena la panza.", "Cuando se acaban las antorchas."]}, "Yo no aguantaría la oscuridad."]},
+    {"di": "Oí un silbido detrás de mí en la mina.", "si": [{"di": "¡No! ¿Y qué hiciste?", "tono": "triste", "si": ["Correr. Dejé hasta el pico.", "Me giré despacio. Era el viento."]}, "Los creepers no avisan dos veces."]},
+    {"di": "Vi algo brillar, pero había lava.", "si": [{"di": "¿Y te arriesgaste?", "si": ["No. Prefiero seguir teniendo pies.", "Lo pensé. Mucho. Y me fui."]}, {"di": "Ninguna piedra vale tanto.", "tono": "bien"}]},
+    {"di": "Los murciélagos ya me conocen.", "si": [{"di": "¿Y les pusiste nombre?", "si": ["Uno se llama Noche. Los demás también.", "Son demasiados."]}, {"di": "Entonces tienes buenos vecinos.", "tono": "broma"}]}
+  ],
+  "oficio.vendedor": [
+    {"di": "Hoy vendí todo antes del mediodía.", "si": [{"di": "¡Eso es tener buen ojo!", "tono": "bien"}, {"di": "¿Qué vendiste?", "si": ["Un poco de todo. Hasta la mesa.", "Lo que ayer nadie quería."]}]},
+    {"di": "Un cliente me regateó una hora por una zanahoria.", "si": [{"di": "¿Y quién ganó?", "si": ["Ganó él. Yo gané paz.", "La zanahoria se quedó conmigo."]}, {"di": "Espero que fuera una zanahoria dorada.", "tono": "broma"}]},
+    {"di": "Me llegó mercancía rara de lejos.", "si": [{"di": "¿Como qué?", "si": ["Una caja que no se abre. Todavía.", "Especias, telas y un loro."]}, {"di": "¿Y es cara?", "si": ["Para ti, hacemos un precio.", "Lo raro siempre es caro."]}]},
+    {"di": "La gente mira y no compra.", "si": [{"di": "Baja un poco los precios.", "si": ["¿Más? ¡Si ya regalo!", "Lo voy a pensar."]}, {"di": "Ya vendrán, es buena tu mercancía.", "tono": "bien"}]},
+    {"di": "Hay quien paga con botones.", "si": [{"di": "¿Y los aceptas?", "si": ["Ya tengo un frasco lleno.", "Solo si son bonitos."]}, {"di": "Y quien vende piedras pintadas.", "tono": "mal"}]}
+  ],
+  "oficio.cocinero": [
+    {"di": "Hoy cociné para veinte.", "si": [{"di": "¿Y alcanzó?", "si": ["Justito. Yo comí pan.", "Sobró. Luego te doy un poco."]}, {"di": "¡Qué aguante!", "tono": "bien"}]},
+    {"di": "A la sopa siempre le falta algo.", "si": [{"di": "¿Sal?", "si": ["No. Algo más misterioso.", "Sí, era eso. Gracias."]}, "La mía siempre tiene de más."]},
+    {"di": "Alguien devolvió mi estofado.", "si": [{"di": "¡Qué falta de respeto!", "tono": "triste"}, {"di": "¿Y por qué?", "si": ["Dijo que estaba \"demasiado bueno\".", "Encontró una pluma."]}]},
+    {"di": "Estoy probando un plato nuevo con hongos.", "si": [{"di": "¿Seguro que son de los buenos?", "si": ["El gato los comió y está bien.", "Casi seguro."]}, {"di": "Avísame cuando esté.", "tono": "bien"}]}
+  ],
+  "oficio.carpintero": [
+    {"di": "La madera de roble oscuro es una maravilla.", "si": [{"di": "Se ve muy elegante.", "tono": "bien"}, {"di": "¿Y es difícil de trabajar?", "si": ["Un poco, pero lo vale.", "Como todo lo bueno."]}]},
+    {"di": "Me pidieron una mesa y dos sillas.", "si": [{"di": "¿Y para cuándo?", "si": ["Para ayer, como siempre.", "Con calma, para la otra semana."]}]},
+    {"di": "Me clavé una astilla otra vez.", "si": [{"di": "¿Te la sacaste?", "si": ["Sí, con mucho drama.", "Todavía no. Necesito a alguien con buen pulso."]}, {"di": "¡Ay, qué dolor!", "tono": "triste"}]},
+    {"di": "Por cada árbol que corto, planto dos.", "si": [{"di": "Así debería hacer todo el mundo.", "tono": "bien"}, {"di": "¿Y crecen rápido?", "si": ["Más rápido que mis pedidos.", "El de anteayer ya da sombra."]}]}
+  ],
+  "oficio.maestro": [
+    {"di": "Hoy enseñé a leer a alguien de setenta años.", "si": [{"di": "¡Qué hermoso!", "tono": "bien"}, {"di": "¿Y aprendió?", "si": ["Ya firma con su nombre.", "Va letra por letra, pero va."]}]},
+    {"di": "La gente pregunta cosas que no están en los libros.", "si": [{"di": "¿Como qué?", "si": ["Si los endermen tienen familia.", "Por qué el cielo no se cae."]}]},
+    {"di": "Me devolvieron un libro con mermelada.", "si": [{"di": "¡Eso es un crimen!", "tono": "triste"}, {"di": "¿De qué sabor?", "si": ["De bayas. Al menos huele bien.", "No lo probé, si eso preguntas."]}]},
+    {"di": "Tengo que ordenar cien libros.", "si": [{"di": "¿Por tamaño o por color?", "si": ["¡Por tema! Por favor.", "Por color sería más bonito..."]}, {"di": "Te ayudo un rato si quieres.", "tono": "bien"}]}
+  ],
+  "oficio.curandero": [
+    {"di": "Hoy todos vinieron con la misma tos.", "si": [{"di": "¿Será contagiosa?", "si": ["Un poco. Lávate las manos.", "Es el frío, no te asustes."]}, {"di": "Qué suerte tenerte aquí.", "tono": "bien"}]},
+    {"di": "Se me acabaron las hierbas.", "si": [{"di": "¿Y dónde se consiguen?", "si": ["Cerca del pantano. Pero hay brujas.", "En el bosque, si madrugas."]}, {"di": "Si veo alguna, te la traigo.", "tono": "bien"}]},
+    {"di": "La gente no viene hasta que ya no aguanta.", "si": [{"di": "Yo soy así, lo confieso.", "si": ["¡Ya lo sé! Ven antes la próxima.", "Lo tendré en cuenta."]}]},
+    {"di": "Una bruja me dio una receta.", "si": [{"di": "¿Y vas a usarla?", "si": ["Solo la mitad. La otra dice \"explosión\".", "Primero la pruebo con una planta."]}, {"di": "Yo no me tomaría eso.", "tono": "mal"}]}
+  ],
+  "oficio.tabernero": [
+    {"di": "Anoche no cabía nadie más.", "si": [{"di": "¡Buena señal!", "tono": "bien"}, {"di": "¿Y hubo pelea?", "si": ["Solo de canto. Perdimos todos.", "Por la última silla."]}]},
+    {"di": "Aquí uno se entera de todo.", "si": [{"di": "¿Y qué has oído?", "si": ["Lo que se dice en la barra, se queda en la barra.", "De ti, solo cosas buenas."]}]},
+    {"di": "Alguien se fue sin pagar.", "si": [{"di": "¡Qué descaro!", "tono": "mal"}, {"di": "¿Y sabes quién?", "si": ["Dejó su sombrero. Ya volverá.", "Sí. Y sabe que sé."]}]},
+    {"di": "El jugo de bayas se acabó en una hora.", "si": [{"di": "¡Es que está buenísimo!", "tono": "bien"}, {"di": "¿Y mañana hay más?", "si": ["Si alguien recoge las bayas, sí.", "Mañana hay de manzana."]}]}
+  ],
+  "reaccion.igual": [
+    "¿A ti también te gusta {gusto}? ¡A mí me encanta!",
+    "¡No sabía que te gustaba {gusto}! A mí también.",
+    "Se nota que te gusta {gusto}. ¡Igual que a mí!",
+    "¡Por fin alguien a quien le gusta {gusto}!",
+    "Cuando se trata de {gusto}, yo tampoco me aguanto."
+  ],
+  "reaccion.bien": [
+    "¡Qué bueno!",
+    "Me alegra oír eso.",
+    "¡Qué bien!",
+    "¡Eso está genial!",
+    "Qué interesante.",
+    "Me gusta cómo lo cuentas.",
+    "¡Así se habla!"
+  ],
+  "reaccion.neutra": [
+    "Ajá.",
+    "Ya veo.",
+    "Claro, claro.",
+    "Tiene sentido.",
+    "Mira tú.",
+    "Entiendo."
+  ],
+  "reaccion.mal": [
+    "No es lo mío, la verdad.",
+    "Eso a mí me aburre.",
+    "Mmm, si tú lo dices.",
+    "Cada quien con sus gustos."
+  ],
+  "reaccion.clima": [
+    "Sí, y dicen que va a seguir así.",
+    "Ya me di cuenta.",
+    "Mejor quedarse cerca de casa.",
+    "A mí no me molesta, la verdad."
+  ],
+  "reaccion.sorpresa": [
+    "¡No me digas!",
+    {"di": "¿De verdad?", "si": ["Te lo juro.", "Eso me contaron, al menos."]},
+    "¡Vaya, no lo sabía!",
+    "¡Quién lo diría!",
+    {"di": "¿Cómo te enteraste?", "si": ["Uno oye cosas...", "Lo vi con mis propios ojos."]},
+    {"di": "¡Cuenta, cuenta!", "si": ["Es todo lo que sé. Por ahora.", "Luego te digo más, que hay gente cerca."]}
+  ],
+  "broma": [
+    {"di": "Mi mejor idea se me perdió. Creo que era de grava.", "tono": "broma"},
+    {"di": "Si me pagaran por estar de pie, ya tendría un castillo.", "tono": "broma"},
+    {"di": "Dormí tan bien que la cama me cobró.", "tono": "broma"},
+    {"di": "Fui a minar en silencio y hasta el pico se quejó.", "tono": "broma"},
+    {"di": "Mi casa es tan pequeña que el gato duerme parado.", "tono": "broma"},
+    {"di": "Le conté un secreto a un aldeano. Dijo \"Hmm\" y ya lo sabe todo el mundo.", "tono": "broma"},
+    {"di": "¿Qué hace un creeper en una fiesta?", "si": [{"di": "No sé, ¿qué hace?", "si": [{"di": "¡La rompe!", "tono": "broma"}]}, {"di": "¿Bailar?", "si": [{"di": "¡No! ¡Romperla!", "tono": "broma"}]}]},
+    {"di": "¿Por qué el esqueleto no fue al baile?", "si": [{"di": "¿Por qué?", "si": [{"di": "¡Porque no tenía cuerpo para eso!", "tono": "broma"}]}, {"di": "Ese ya me lo sé.", "si": ["¡Pero si es un clásico!", "Tengo que buscar chistes nuevos."]}]},
+    {"di": "¿Sabes qué le dijo un bloque de arena a otro?", "si": [{"di": "¿Qué le dijo?", "si": [{"di": "¡Se me cae la cara de vergüenza!", "tono": "broma"}]}]},
+    {"di": "¿Cuál es el colmo de un pescador?", "si": [{"di": "A ver, ¿cuál?", "si": [{"di": "¡Que nadie muerda sus cuentos!", "tono": "broma"}]}]},
+    {"di": "¿Qué le dijo la oveja al pastor?", "si": [{"di": "¿Qué?", "si": [{"di": "¡Me tomas el pelo todos los días!", "tono": "broma"}]}]},
+    {"di": "¿Por qué el enderman nunca juega a las escondidas?", "si": [{"di": "No sé.", "si": [{"di": "¡Porque no aguanta que lo miren!", "tono": "broma"}]}]},
+    {"di": "¿Qué come un zombi vegetariano?", "si": [{"di": "¿Qué?", "si": [{"di": "¡Ceeereales!", "tono": "broma"}]}]}
+  ],
+  "risa": [
+    "¡Jajaja!",
+    "¡Ja! Muy buena.",
+    "Jaja, qué cosas dices.",
+    "¡Jajaja, no me hagas reír así!",
+    "Jaja, esa me la guardo.",
+    "¡Ja, ja! Me duele la panza.",
+    "¡Qué malo! Jajaja, cuéntame otro."
+  ],
+  "broma.mal": [
+    "No le veo la gracia.",
+    "Ajá... muy gracioso.",
+    "Prefiero no reírme.",
+    "Ese chiste es más viejo que el pueblo.",
+    "Avísame cuándo me tengo que reír."
+  ],
+  "burla.amigo": [
+    "¿Otra vez sin peinarte, {tu}?",
+    "Con esa cara asustas hasta a los zombis.",
+    "¿Tú trabajando, {tu}? ¡Eso hay que verlo!",
+    "Caminas más lento que una tortuga, {tu}.",
+    "Hoy te vestiste con la luz apagada, ¿verdad?",
+    "{tu}, ¿eso es un sombrero o un accidente?"
+  ],
+  "burla.rival": [
+    "¿No tienes nada mejor que hacer, {tu}?",
+    "Se nota que hoy tampoco te esforzaste.",
+    "Hay gente que trabaja, ¿sabes?",
+    "Sigues igual que siempre, {tu}. Qué lástima.",
+    "Si hablaras menos, harías más.",
+    "¿Todavía presumes de eso?"
+  ],
+  "burla.respuesta": [
+    "Mira quién habla.",
+    "¡Ja! Aprendí de ti.",
+    "Lo dice quien se cayó en el pozo.",
+    "Tú tampoco te quedas atrás.",
+    "Al menos yo lo sé disimular."
+  ],
+  "burla.amor": [
+    "¿Y cómo va todo con {otro}? Se te nota en la cara.",
+    "Te vi conversando mucho rato con {otro}...",
+    "Cada vez que nombran a {otro}, sonríes."
+  ],
+  "burla.amor.respuesta": [
+    "¡Shhh! Que te pueden oír.",
+    "No sé de qué me hablas.",
+    "¿Tanto se me nota?",
+    "Bueno... digamos que muy bien."
+  ],
+  "ofensa": [
+    "Eso no fue gracioso.",
+    "Ocúpate de tus cosas.",
+    "No tenías que decir eso.",
+    "Muy amable de tu parte...",
+    "Mejor me ahorro la respuesta.",
+    "Eso me dolió, {tu}."
+  ],
+  "queja": [
+    {"di": "Alguien volvió a dejar la puerta abierta.", "si": ["¡Y entró otra vez el cerdo!", {"di": "Pudo ser el viento.", "si": ["El viento no sabe usar una perilla.", "Entonces el viento me debe una alfombra."]}, {"di": "Siempre buscas a quién culpar.", "tono": "mal"}]},
+    {"di": "Cada vez hay más ruido por aquí.", "si": ["Es por los martillazos.", {"di": "Yo ya ni lo oigo.", "si": ["¡Qué suerte!", "Será que te acostumbraste."]}]},
+    {"di": "Los phantoms no me dejaron dormir.", "si": ["A mí tampoco. ¡Qué escándalo!", {"di": "Duerme un rato y no vuelven.", "tono": "bien"}]},
+    {"di": "Todo está carísimo últimamente.", "si": [{"di": "¡Hasta las zanahorias!", "tono": "bien"}, {"di": "Hay que aprender a regatear.", "si": ["Lo intenté. Me cobraron más.", "Enséñame, entonces."]}]},
+    {"di": "Me volvieron a pisar el huerto.", "si": [{"di": "Pon una cerca y deja de quejarte.", "tono": "mal"}, {"di": "¡Eso no tiene perdón!", "tono": "bien"}]},
+    {"di": "Nadie respeta las filas en este pueblo.", "si": [{"di": "Ayer se me colaron tres.", "si": [{"di": "¿Y no dijiste nada?", "si": ["Suspiré muy fuerte.", "Uno era un gólem. No quise discutir."]}]}, "Hay que gritar \"¡la fila!\" y ya."]},
+    {"di": "El pozo hace un ruido horrible.", "si": [{"di": "Le falta aceite a la polea.", "si": [{"di": "¿Y quién la arregla?", "si": ["Tú, ya que preguntas.", "Quien más se queje."]}]}, "Mientras solo sea la polea..."]},
+    {"di": "Se están llevando las antorchas del camino.", "si": [{"di": "¡Qué gente!", "tono": "mal"}, "Así van a aparecer monstruos."]}
+  ],
+  "queja.igual": [
+    "¡Ni me lo digas! A mí también.",
+    "Tienes toda la razón.",
+    "Alguien tendría que hacer algo.",
+    "¡Eso mismo digo yo siempre!"
+  ],
+  "queja.harta": [
+    "Siempre es lo mismo contigo.",
+    "Tampoco es para tanto.",
+    "¿Y si mejor buscas una solución?",
+    "Hoy no tengo paciencia para esto."
+  ],
+  "consuelo": [
+    "Ánimo, mañana será mejor.",
+    "Si necesitas ayuda, dime.",
+    "Con calma, ya va a pasar.",
+    "Te entiendo. No es fácil.",
+    "Aquí estoy para lo que haga falta.",
+    "Todo tiene arreglo, ya verás."
+  ],
+  "chisme.bien": [
+    "{persona} me cae muy bien.",
+    "Hablé con {persona} el otro día. ¡Qué buen trato!",
+    "Si necesitas algo, busca a {persona}. Siempre ayuda.",
+    "{persona} me hizo un favor enorme la otra vez.",
+    "Con {persona} siempre me río.",
+    "{persona} es de lo mejor de este pueblo."
+  ],
+  "chisme.mal": [
+    "Entre nosotros... {persona} no me da confianza.",
+    "¿Viste cómo anda {persona}? Qué carácter.",
+    "Con {persona} mejor tener cuidado.",
+    "{persona} y yo no nos llevamos, la verdad.",
+    "{persona} me pidió algo prestado y nunca volvió.",
+    "No sé qué le pasa a {persona}, pero conmigo es insoportable."
+  ],
+  "chisme.acuerdo.bien": [
+    "Pienso lo mismo de {persona}.",
+    "Sí, {persona} tiene muy buen corazón.",
+    "Conmigo también se ha portado muy bien.",
+    "Totalmente. ¡Más gente así hace falta!"
+  ],
+  "chisme.acuerdo.mal": [
+    "Pienso lo mismo de {persona}.",
+    "Sí, ya me había dado cuenta.",
+    "¡Y a mí que me decían que exageraba!",
+    "Contigo sí puedo decirlo: a mí tampoco me cae."
+  ],
+  "chisme.defensa": [
+    "Pues a mí {persona} me cae bien.",
+    "No hables así de {persona}.",
+    "Creo que no conoces bien a {persona}.",
+    "Conmigo {persona} siempre se ha portado bien.",
+    "Seguro fue un malentendido."
+  ],
+  "chisme.duda.bien": [
+    "¿Tú crees? Conmigo no ha sido así.",
+    "Mmm, a mí no me convence.",
+    "Será contigo. A mí ni me saluda."
+  ],
+  "chisme.duda.mal": [
+    "Mmm, no sé qué decirte.",
+    "No sé, a mí no me ha hecho nada.",
+    "Hay que oír las dos versiones.",
+    {"di": "¿Y ya lo hablaron?", "si": ["No, ni pienso hacerlo.", "Todavía no. Tal vez debería."]}
+  ],
+  "chisme.nuevo.bien": [
+    "No conozco a {persona}, pero ya me cae bien.",
+    "¿{persona}? Algún día nos presentas.",
+    "Lo tendré en cuenta si me encuentro a {persona}."
+  ],
+  "chisme.nuevo.mal": [
+    "No conozco a {persona}, pero gracias por avisar.",
+    "¿{persona}? No sé quién es. Tendré cuidado.",
+    {"di": "Vaya... ¿y qué pasó?", "si": ["Es una historia larga.", "Digamos que no cumple lo que promete."]}
+  ],
+  "chisme.pelea": [
+    "¿Supiste que {persona} y {otro} no se hablan?",
+    "Vi a {persona} y {otro} discutiendo otra vez.",
+    "No sientes juntos a {persona} y {otro}. Créeme.",
+    "{persona} y {otro} se cruzaron ayer y ni se miraron."
+  ],
+  "chisme.pelea.reaccion": [
+    {"di": "¿Y ahora qué pasó entre esos dos?", "si": ["Una broma que cayó mal, dicen.", "Nadie sabe. Cada quien cuenta lo suyo."]},
+    "¡Con lo bien que se llevaban!",
+    "Se veía venir.",
+    {"di": "Alguien debería sentarlos a hablar.", "si": ["¿Te ofreces?", "Yo no me meto."]}
+  ],
+  "chisme.amor": [
+    "Creo que a {persona} le gusta {otro}.",
+    "¿Te has fijado cómo se miran {persona} y {otro}?",
+    "{persona} y {otro} andan muy juntos últimamente.",
+    "Entre {persona} y {otro} hay algo. Yo sé lo que te digo."
+  ],
+  "chisme.amor.reaccion": [
+    "¡Lo sabía! Se les nota.",
+    "¿En serio? ¡Qué bonito!",
+    "Ya era hora.",
+    {"di": "¿Tú crees? Yo no había notado nada.", "si": ["Fíjate la próxima vez.", "Es que hay que saber mirar."]},
+    {"di": "Hacen bonita pareja, ¿no?", "si": ["¡La mejor!", "Mientras no se peleen..."]}
+  ],
+  "noticia.mision": [
+    "¿Supiste? {jugador} ayudó a {persona}.",
+    "Me contaron que {jugador} le resolvió un problema a {persona}.",
+    "Dicen que {jugador} cumplió un encargo de {persona}.",
+    "¿Oíste lo de {jugador}? Le echó una mano a {persona}."
+  ],
+  "noticia.propia": [
+    "{jugador} me ayudó con un encargo. ¡Qué alivio!",
+    "¿Conoces a {jugador}? Me hizo un favor enorme.",
+    "Por fin salí de ese problema, gracias a {jugador}."
+  ],
+  "noticia.reaccion": [
+    "¡Qué bueno saberlo!",
+    "¿En serio? Hay gente buena todavía.",
+    "¡Mira tú! Habrá que tener en cuenta a {jugador}.",
+    "Se lo voy a contar a los demás.",
+    "¿{jugador}? Ya me sonaba ese nombre.",
+    "¡Bien por {jugador}!"
+  ],
+  "halago": [
+    "Me gusta hablar contigo, {tu}.",
+    "Hoy te ves muy bien, {tu}.",
+    "Este pueblo es mejor contigo, {tu}.",
+    "Tienes buen corazón, {tu}.",
+    "Siempre sabes qué decir, {tu}."
+  ],
+  "gracias": [
+    "¡Gracias, {tu}! Me alegras el día.",
+    "Qué cosas dices. ¡Gracias!",
+    "Lo mismo digo de ti, {tu}.",
+    "¡Ay, gracias!",
+    "Me hacía falta oír eso, {tu}."
+  ],
+  "presumir": [
+    {"di": "No es por presumir, pero nadie lo hace como yo.", "si": [{"di": "Pues sonó bastante a presumir.", "tono": "mal"}, {"di": "¿Hacer qué?", "si": ["Todo. En general.", "Lo que me proponga."]}]},
+    {"di": "Hoy todo el mundo habló de mí.", "si": [{"di": "¿Y qué decían?", "si": ["Maravillas, supongo.", "No alcancé a oír, pero me miraban."]}, {"di": "Sí, pero no te va a gustar lo que dijeron.", "tono": "mal"}]},
+    {"di": "Algún día me harán una estatua.", "si": [{"di": "Las palomas te lo van a agradecer.", "tono": "broma"}, {"di": "¡Yo pongo la primera piedra!", "tono": "bien"}, {"di": "¿De qué material?", "si": ["De oro. Con zapatos de diamante.", "Del que sobre, no soy exigente."]}]},
+    {"di": "Lo hice en la mitad del tiempo que cualquiera.", "si": [{"di": "¡Impresionante!", "tono": "bien"}, {"di": "Y se nota en cómo quedó.", "tono": "mal"}]},
+    {"di": "Tengo un talento natural para estas cosas.", "si": [{"di": "¿Y para la modestia?", "si": ["También. Soy la persona más modesta del pueblo.", "Esa la estoy practicando."]}, {"di": "La verdad, sí se te da bien.", "tono": "bien"}]}
+  ],
+  "presumir.bien": [
+    "¡Vaya! Tienes que enseñarme.",
+    "¡Impresionante!",
+    "La verdad, te luces."
+  ],
+  "presumir.mal": [
+    "Qué modestia la tuya.",
+    "Seguro que sí...",
+    "Baja de esa nube, {tu}."
+  ],
+  "disculpa": [
+    "Oye, {tu}, sobre lo que dije... perdón.",
+    "Creo que te hablé mal, {tu}. Lo siento.",
+    "No quiero que sigamos así, {tu}. ¿Hacemos las paces?",
+    "Me equivoqué contigo, {tu}.",
+    "Se me fue la lengua, {tu}. Discúlpame."
+  ],
+  "perdon": [
+    "Está bien, {tu}. Olvidémoslo.",
+    "Gracias por decirlo. Empecemos de nuevo.",
+    "Yo también me pasé. Disculpa.",
+    "Ya pasó, {tu}. Sin rencores."
+  ],
+  "perdon.no": [
+    "Necesito tiempo, {tu}.",
+    "No es tan fácil, {tu}.",
+    "Ya veremos.",
+    "Las palabras no arreglan todo."
+  ],
+  "regalo": [
+    {"di": "Mira, {tu}, te guardé un pedazo de pastel.", "si": [{"di": "¡Mi favorito! ¿Cómo supiste?", "si": ["Porque siempre te acabas el mío.", "Tengo buena memoria para lo importante."]}, {"di": "¡Se ve delicioso! Gracias, {tu}.", "tono": "bien"}]},
+    {"di": "Encontré esta flor y pensé en ti, {tu}.", "si": [{"di": "¡Es preciosa! Gracias, {tu}.", "tono": "bien"}, {"di": "Nadie me había dado una flor.", "si": ["Pues ya era hora.", "Entonces cuídala mucho."]}]},
+    {"di": "Te traje algo del camino, {tu}. Es poca cosa.", "si": [{"di": "¡No tenías que molestarte! Gracias.", "tono": "bien"}, {"di": "¿Una piedra?", "si": ["Una piedra bonita. Mírala bien.", "Es de la suerte. Creo."]}]},
+    {"di": "Toma, {tu}. Me sobraban unas galletas.", "si": [{"di": "¡Gracias! Justo tenía hambre.", "tono": "bien"}, {"di": "¿Sobrarte galletas a ti? Imposible.", "si": ["Bueno, las guardé para ti.", "Es un día histórico."]}]}
+  ],
+  "regalo.gracias": [
+    "¿Para mí? ¡Muchas gracias, {tu}!",
+    "¡Qué detalle, {tu}!",
+    "¡Me encanta! Gracias."
+  ],
+  "invitar": [
+    "¿Caminamos un rato, {tu}?",
+    "¿Damos una vuelta, {tu}?",
+    "Acompáñame un momento, {tu}. Así seguimos hablando.",
+    "Ven, {tu}, te muestro algo."
+  ],
+  "invitar.si": [
+    "¡Claro, vamos!",
+    "Vamos, me hace falta estirar las piernas.",
+    "¡Dale, te sigo!",
+    "Contigo, a donde sea."
+  ],
+  "invitar.no": [
+    "Hoy no puedo, pero otro día sí.",
+    "Me quedo aquí, pero gracias.",
+    "Ahora no, {tu}. Será luego."
+  ],
+  "coqueteo": [
+    "¿Sabes? El día se hace corto cuando hablo contigo, {tu}.",
+    "Hoy me arreglé un poco, por si te encontraba.",
+    "Tienes una sonrisa que alegra todo el pueblo, {tu}.",
+    "No sé qué tienes, {tu}, pero siempre termino viniendo a verte.",
+    "Si las estrellas te vieran, se pondrían celosas.",
+    "Contigo hasta la lluvia me gusta.",
+    "Me puse a contar flores y perdí la cuenta pensando en ti."
+  ],
+  "coqueteo.si": [
+    "Qué casualidad... yo también te buscaba.",
+    "Sigue diciendo esas cosas y no te dejo ir.",
+    "Pues a mí me encanta que vengas.",
+    {"di": "¿Ensayaste eso? Porque funcionó.", "si": ["Tres veces, frente al espejo.", "Me salió del corazón."]},
+    "Me vas a hacer sonreír todo el día."
+  ],
+  "coqueteo.timido": [
+    "Yo... eh... gracias. Tú también.",
+    "Ay, no me digas esas cosas, que se me pone roja la cara.",
+    "No sé qué decir... pero no pares.",
+    {"di": "¿Yo? ¿De verdad?", "si": ["Sí, tú. ¿Quién más?", "De verdad."]}
+  ],
+  "coqueteo.no": [
+    "Eres muy especial para mí, {tu}, pero como amistad.",
+    "Qué lindo, {tu}, pero te quiero como a alguien de mi familia.",
+    "Gracias, {tu}. Prefiero que sigamos siendo buenos amigos."
+  ],
+  "declaracion": [
+    "{tu}, hace tiempo quiero decirte algo... me gustas mucho.",
+    "No sé cómo decirlo, {tu}. Quiero estar contigo.",
+    "{tu}, ¿y si dejamos de ser solo amigos?",
+    "Ya no lo puedo esconder, {tu}: te quiero."
+  ],
+  "declaracion.si": [
+    "¡Pensé que nunca lo dirías! Yo también te quiero.",
+    "Sí, {tu}. Mil veces sí.",
+    "Llevo semanas esperando que me lo dijeras.",
+    "Yo siento lo mismo, {tu}."
+  ],
+  "declaracion.tiempo": [
+    "Me haces muy feliz... pero vamos despacio, ¿sí?",
+    "Dame un poco de tiempo, {tu}. No es un no."
+  ],
+  "pareja.carino": [
+    "Me gusta estar así, contigo.",
+    {"di": "¿Te he dicho hoy que te quiero?", "si": [{"di": "Dos veces. Dímelo otra más.", "tono": "bien"}, {"di": "No, y ya me estaba preocupando.", "tono": "bien"}]},
+    "Cuando seamos viejos, quiero seguir hablando así.",
+    "Pensé en ti toda la mañana, {tu}.",
+    "Contigo cualquier lugar es mi casa."
+  ],
+  "pareja.respuesta": [
+    "Y yo contigo, {tu}.",
+    {"di": "Dímelo otra vez.", "si": ["Te quiero.", "Te quiero mucho, {tu}."]},
+    "Qué suerte tengo.",
+    "Eres lo mejor que me ha pasado."
+  ],
+  "despedida.corta": [
+    "¡Nos vemos!",
+    "Voy con prisa, ¡hasta luego!",
+    "Luego hablamos.",
+    "¡Hasta pronto!",
+    "Sigo mi camino. ¡Adiós!",
+    "¡Que te vaya bien!"
+  ],
+  "despedida.conocido": [
+    "Bueno, {tu}, te dejo. ¡Hasta luego!",
+    "Fue un gusto, {tu}.",
+    "Ya me voy, {tu}. Nos vemos.",
+    "Que te vaya bien, {tu}.",
+    "Hasta otro rato, {tu}.",
+    "Me alegró conversar, {tu}. ¡Adiós!"
+  ],
+  "despedida.amigo": [
+    "¡Cuídate mucho, {tu}!",
+    "Nos vemos pronto, {tu}. ¡No te pierdas!",
+    "Me encantó verte, {tu}.",
+    "¡Hasta luego, {tu}! Saluda a todos.",
+    "Mañana seguimos, {tu}. ¡Adiós!",
+    "¡Pórtate bien, {tu}!",
+    "Un abrazo, {tu}. ¡Nos vemos!"
+  ],
+  "despedida.pareja": [
+    "Vuelve pronto, {tu}.",
+    "Ya te extraño y todavía no te vas.",
+    "Te quiero, {tu}. ¡Hasta luego!",
+    "Nos vemos en un rato, mi amor."
+  ],
+  "despedida.rival": [
+    "Tengo cosas que hacer.",
+    "Bueno, ya. Adiós.",
+    "Mejor me voy.",
+    "Hasta nunca... digo, hasta luego.",
+    "Ya tuve suficiente por hoy."
+  ],
+  "despedida.noche": [
+    "Ya es tarde. ¡Descansa, {tu}!",
+    "Buenas noches, {tu}. Que sueñes bonito.",
+    "Me voy a dormir, {tu}. Hasta mañana.",
+    "Que descanses, {tu}. Cierra bien la puerta."
+  ],
+  "despedida.plan": [
+    "Me voy, que tengo que {plan}.",
+    "Te dejo, {tu}: me toca {plan}.",
+    "Ya es hora de {plan}. ¡Nos vemos!"
+  ],
+  "despedida.grupo": [
+    "¡Nos vemos, gente!",
+    "Los dejo. ¡Hasta luego!",
+    "Bueno, yo me voy. ¡Cuídense!",
+    "¡Hasta pronto a todos!",
+    "Qué buena charla. ¡Adiós!",
+    "Cada quien a lo suyo. ¡Hasta luego!"
+  ],
+  "jugador.noticia": [
+    "¡{jugador}! Supe que ayudaste a {persona}.",
+    "Tú eres {jugador}, ¿no? {persona} habla muy bien de ti.",
+    "¡Bien hecho con lo de {persona}, {jugador}!",
+    "Así que tú le echaste una mano a {persona}. ¡Qué bien!",
+    "¡Hola, {jugador}! En el pueblo se comenta lo de {persona}."
+  ],
+  "estilo.cambio": [
+    "Por cierto, ",
+    "Cambiando de tema, ",
+    "Ah, antes de que se me olvide: ",
+    "Y hablando de todo un poco: ",
+    "No tiene nada que ver, pero... "
+  ],
+  "estilo.silencio": [
+    "Oye, ",
+    "En fin... ",
+    "Bueno, ",
+    "Y bueno... ",
+    "¿Sabes? "
+  ],
+  "estilo.suave": [
+    "Oye... ",
+    "Bueno... ",
+    "Una cosa más... "
+  ],
+  "estilo.enlace": [
+    "Hablando de {tema}, ",
+    "Ya que hablamos de {tema}, ",
+    "Y sobre {tema}: "
+  ],
+  "estilo.compartir": [
+    "Pues yo te cuento: ",
+    "Ya que estamos en eso, ",
+    "Y por mi lado, ",
+    "Ahora me toca a mí: "
+  ],
+  "estilo.gente": [
+    "Y eso no es todo: ",
+    "Hablando de la gente del pueblo: ",
+    "Pues eso no es nada: "
+  ],
+  "estilo.grunon": [
+    "Bah. ",
+    "Pff. ",
+    "Mmm... "
+  ],
+  "estilo.timido": [
+    "Eh... ",
+    "Bueno... ",
+    "Este... "
+  ],
+  "estilo.chismoso": [
+    "Oye, oye... ",
+    "No se lo digas a nadie, pero... ",
+    "Entre tú y yo... "
+  ],
+  "devolver.dia": [
+    "¿Y a ti cómo te ha ido?",
+    "¿Y tu día qué tal?",
+    "Pero cuéntame de ti. ¿Todo bien?",
+    "¿Y tú, qué cuentas?"
+  ],
+  "devolver.oficio": [
+    "¿Y a ti cómo te va en lo tuyo?",
+    "¿Y tu trabajo, qué tal?",
+    "¿Y tú, con mucho que hacer?",
+    "Pero cuéntame de tu trabajo."
+  ],
+  "devolver.gusto": [
+    "¿Y a ti qué te gusta hacer?",
+    "¿Y tú, con qué te entretienes?",
+    "¿Y tú qué haces en tus ratos libres?"
+  ],
+  "devolver.plan": [
+    "¿Y tú, qué harás luego?",
+    "¿Y tú tienes planes?",
+    "¿Y a ti qué te falta por hacer?"
+  ],
+  "saludo.bienvenida.tema": [
+    {"di": "Estábamos hablando de {tema}, {tu}.", "si": [{"di": "¡Qué buen tema! Sigan, sigan.", "tono": "bien"}, "De eso sé poco, pero escucho.", {"di": "¡Justo venía pensando en eso!", "tono": "bien"}]},
+    {"di": "¡Llegas a tiempo, {tu}! Hablábamos de {tema}.", "si": [{"di": "Entonces me quedo un rato.", "tono": "bien"}, "¿Otra vez? Ustedes no cambian."]},
+    {"di": "Ven, {tu}. El tema de hoy es {tema}.", "si": [{"di": "¿Y a qué conclusión llegaron?", "si": ["A ninguna, como siempre.", "A que hace falta comer algo."]}, {"di": "¡Eso me interesa!", "tono": "bien"}]}
+  ],
+  "cita.invitar": [
+    "¿Quieres salir a caminar conmigo, {tu}?",
+    "{tu}, ¿tienes un rato? Quiero llevarte a pasear.",
+    "Hoy quiero pasar un buen rato contigo. ¿Damos una vuelta?",
+    "¿Y si nos escapamos un rato, {tu}?",
+    "¿Me acompañas a caminar, {tu}? Tú y yo, sin prisa."
+  ],
+  "cita.invitar.si": [
+    "Pensé que nunca lo preguntarías. ¡Vamos!",
+    "Contigo, a donde sea.",
+    "¡Claro que sí! ¿A dónde me llevas?",
+    "Me encantaría.",
+    "Sí. Pero caminemos despacio, que así dura más."
+  ],
+  "paseo.comentario": [
+    {"di": "¿Sabes qué? Me hacía falta caminar.", "si": [{"di": "A mí también. Y con buena compañía, mejor.", "tono": "bien"}, {"di": "Se nota. Traías cara de cansancio.", "si": ["No sabía que se me notaba tanto.", "Ya se me está quitando."]}]},
+    {"di": "Hacía tiempo que no pasaba por aquí.", "si": [{"di": "¿Y lo ves muy cambiado?", "si": ["Un poco. O cambié yo.", "Está igual, y eso me gusta."]}, {"di": "Yo tampoco. Está bonito, la verdad.", "tono": "bien"}]},
+    {"di": "Paremos un momento. Ya no tengo tus piernas.", "si": [{"di": "¡Si apenas empezamos!", "tono": "broma", "si": ["Es que caminas como si te persiguieran.", "Déjame disfrutar la pausa."]}, {"di": "Claro, sin prisa.", "tono": "bien"}]},
+    {"di": "Mira todo lo que hemos caminado.", "si": [{"di": "¿Y todavía sabes volver?", "si": ["Más o menos. Es por allá, creo.", {"di": "Yo te seguía a ti.", "si": [{"di": "¡Y yo a ti!", "tono": "broma"}, "Entonces la aventura va en serio."]}]}, {"di": "Conversando se hace corto.", "tono": "bien"}]},
+    {"di": "Aquí se respira mejor.", "si": [{"di": "Sí, y casi no hay ruido.", "tono": "bien"}, "Es que allá siempre hay alguien cocinando."]},
+    {"di": "¿Tú crees que siempre vamos a vivir aquí?", "si": [{"di": "No sé. A veces pienso en irme lejos.", "si": [{"di": "¿Y a dónde irías?", "si": ["A un lugar con mar.", "No muy lejos. Me harían falta ustedes."]}, "Si te vas, avísame, que preparo la maleta."]}, {"di": "Yo sí. Aquí tengo todo lo que quiero.", "tono": "bien", "si": ["Qué bonito eso.", "Ojalá todos pensaran así."]}]},
+    {"di": "Si pudieras construir algo justo aquí, ¿qué sería?", "si": [{"di": "Una banca. Para no tener que estar de pie.", "si": ["Eres una persona práctica.", "Con sombra. Ponle sombra."]}, {"di": "Una casita pequeña, con muchas ventanas.", "si": [{"di": "¿Y me invitarías?", "si": ["Todos los días.", "Si traes la comida, sí."]}, "Yo ayudo con el techo."]}]},
+    {"di": "Cuando era más joven venía por aquí a esconderme.", "si": [{"di": "¿De qué te escondías?", "si": ["De los mandados, casi siempre.", "De nadie. Me gustaba estar a solas."]}, {"di": "Entonces conozco tu lugar secreto.", "tono": "bien"}]},
+    {"di": "Creo que vi algo moverse por allá.", "si": [{"di": "No me asustes, por favor.", "tono": "triste"}, {"di": "Será una oveja.", "si": ["Las ovejas no se agachan.", "Sí, seguro era eso."]}]},
+    {"di": "A veces lo mejor del día es no hacer nada.", "si": [{"di": "Y hacerlo en buena compañía.", "tono": "bien"}, {"di": "Técnicamente estamos caminando.", "si": ["Bueno, casi nada.", "Ahora mismo estamos de pie. No cuenta."]}]}
+  ],
+  "cita.comentario": [
+    {"di": "Me gusta caminar contigo, {tu}.", "si": [{"di": "Y a mí contigo. No quiero que se acabe.", "tono": "bien"}, {"di": "Podría hacerlo todos los días.", "tono": "bien"}]},
+    {"di": "Elegí este lugar pensando en ti.", "si": [{"di": "¿De verdad? Es precioso.", "tono": "bien"}, {"di": "¿O nos perdimos y no lo quieres decir?", "si": ["Un poquito de las dos cosas.", "Shhh. No arruines el momento."]}]},
+    {"di": "Quedémonos aquí un momento.", "si": [{"di": "Todo el que quieras.", "tono": "bien"}, {"di": "¿Se te cansaron las piernas?", "si": ["No. Solo quería mirarte sin tropezarme.", "También. Pero no lo cuentes."]}]},
+    {"di": "¿En qué piensas, {tu}?", "si": [{"di": "En que ojalá este rato durara más.", "si": ["Entonces caminemos más despacio.", "Durará lo que queramos."]}, {"di": "En ti. Y en la cena. Pero más en ti.", "si": ["Lo acepto.", "Con eso me conformo."]}]},
+    {"di": "¿Te acuerdas de la primera vez que hablamos?", "si": [{"di": "Claro. Casi no me salían las palabras.", "tono": "bien", "si": ["A mí tampoco, aunque lo disimulé.", "Y mira ahora, no paramos de hablar."]}, {"di": "Me acuerdo de que te veías con mucha prisa.", "si": ["Es que me puse muy mal de los nervios.", "Y ahora no tengo ninguna."]}]},
+    {"di": "Cuéntame algo que nadie sepa de ti.", "si": [{"di": "Le hablo a las estrellas cuando no puedo dormir.", "si": [{"di": "¿Y qué les cuentas?", "si": ["Últimamente, cosas de ti.", "Tonterías. Pero escuchan bien."]}, "Eso es muy bonito."]}, {"di": "Me dan miedo las gallinas.", "si": [{"di": "¿Las gallinas? ¡No puede ser!", "tono": "broma"}, "Tranquilidad: yo te protejo."]}, {"di": "Practiqué frente al espejo lo que te iba a decir hoy.", "si": [{"di": "¿Y ya me lo dijiste?", "si": ["Todavía no. Me pones a temblar.", "Se me olvidó todo al verte."]}, "Yo también. Dos veces."]}]},
+    {"di": "Si te digo que traje galletas, ¿te quedas otro rato?", "si": [{"di": "Me quedaba sin galletas. Pero dame una.", "tono": "bien"}, {"di": "Depende. ¿De chocolate?", "si": ["¿Por quién me tomas? ¡Claro!", "De avena. Perdóname."]}]},
+    {"di": "Contigo no me hace falta hablar todo el tiempo.", "si": [{"di": "A mí me pasa igual.", "tono": "bien"}, {"di": "Entonces hagamos silencio un ratito.", "si": ["...", "Ya. Fue mucho silencio."]}]},
+    {"di": "¿Qué fue lo primero que pensaste de mí?", "si": [{"di": "Que tenías una risa muy bonita.", "si": ["Y tú me haces reír más.", "Ahora no voy a poder reírme en paz."]}, {"di": "Que hablabas muchísimo.", "si": [{"di": "¡Oye!", "tono": "broma"}, "Y tenías razón."]}]},
+    {"di": "Algún día quiero ir contigo a ver el mar.", "si": [{"di": "Dime cuándo y preparo el bote.", "tono": "bien"}, {"di": "¿Y si nos encontramos un guardián?", "si": ["Remamos muy rápido.", "Tú lo distraes con tu encanto."]}]}
+  ],
+  "paseo.seguir": [
+    "¿Seguimos caminando?",
+    "Vamos un poco más allá.",
+    "Ven, sigamos por aquí.",
+    "¿Te animas a caminar otro poco?",
+    "Vamos, que todavía es temprano para volver."
+  ],
+  "paseo.volver": [
+    "¿Vamos volviendo?",
+    "Creo que ya deberíamos regresar.",
+    "Volvamos, pero sin prisa.",
+    "Regresemos antes de que nos extrañen."
+  ],
+  "paseo.vamos": [
+    "Vamos.",
+    "Dale, te sigo.",
+    "Claro, vamos.",
+    "Contigo no me canso. Vamos."
+  ],
+  "paseo.despedida": [
+    "Gracias por acompañarme, {tu}. ¡Me hizo bien!",
+    "Hay que repetirlo, {tu}.",
+    "Qué buen paseo, {tu}. ¡Nos vemos!",
+    "Ya llegamos. ¡Se me hizo cortísimo!"
+  ],
+  "paseo.despedida.respuesta": [
+    "Cuando quieras, {tu}. ¡Cuídate!",
+    "La próxima elijo yo el camino. ¡Adiós!",
+    "Gracias a ti, {tu}. ¡Hasta luego!",
+    "¡La pasé muy bien! Nos vemos."
+  ],
+  "cita.despedida": [
+    "No quiero despedirme todavía, {tu}.",
+    "Fue una cita perfecta, {tu}.",
+    "Gracias por este rato, {tu}. Voy a soñar con él.",
+    "Me la pasé muy bien contigo, {tu}. ¿Lo repetimos?"
+  ],
+  "cita.despedida.respuesta": [
+    "Mañana te busco otra vez. ¡Te lo prometo!",
+    "No dejo de sonreír, {tu}. ¡Hasta pronto!",
+    "Lo repetimos cuando quieras, {tu}.",
+    "Ya estoy pensando en la próxima, {tu}."
+  ]
+}

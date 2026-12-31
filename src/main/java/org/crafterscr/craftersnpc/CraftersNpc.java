@@ -3,6 +3,7 @@ package org.crafterscr.craftersnpc;
 import org.crafterscr.craftersnpc.client.CraftersNpcClient;
 import org.crafterscr.craftersnpc.commands.CnpcCommands;
 import org.crafterscr.craftersnpc.entity.ModEntities;
+import org.crafterscr.craftersnpc.life.LifeDirector;
 import org.crafterscr.craftersnpc.mission.MissionEvents;
 import org.crafterscr.craftersnpc.mission.PlacedBlocks;
 import org.crafterscr.craftersnpc.network.CnpcNetwork;
@@ -40,6 +41,7 @@ public class CraftersNpc {
         NeoForge.EVENT_BUS.addListener(RouteWandManager::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedOut);
         MissionEvents.register();
+        LifeDirector.register();
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {

@@ -11,6 +11,8 @@ import org.crafterscr.craftersnpc.entity.ai.NpcSocialController;
 import org.crafterscr.craftersnpc.storage.NpcDataMigrations;
 import org.crafterscr.craftersnpc.storage.NpcSettingsStorage;
 import org.crafterscr.craftersnpc.gift.NpcGiftData;
+import org.crafterscr.craftersnpc.life.NpcLife;
+import org.crafterscr.craftersnpc.life.NpcLifeController;
 import org.crafterscr.craftersnpc.friendship.FriendshipService;
 
 import org.crafterscr.craftersnpc.behavior.action.NpcAction;
@@ -37,6 +39,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
@@ -120,6 +123,7 @@ public class CnpcEntity extends PathfinderMob {
     private final NpcReactionController reactionController = new NpcReactionController(this);
     private final NpcRouteController routeController = new NpcRouteController(this);
     private final NpcConversationController conversationController = new NpcConversationController(this);
+    private final NpcLifeController lifeController = new NpcLifeController(this);
 
     private int routeIndex;
     private boolean movingForward = true;
@@ -252,6 +256,8 @@ public class CnpcEntity extends PathfinderMob {
                  */
                 if (activeRouteAction != null) {
                     routeController.tick();
+                } else if (lifeController.isActing()) {
+                    lifeController.tick();
                 }
 
                 return;
@@ -259,13 +265,15 @@ public class CnpcEntity extends PathfinderMob {
         }
 
         if (!level().isClientSide) {
-            if (tickDialogue() || conversing) {
+            if (tickDialogue() || conversing || lifeController.tickChat()) {
                 return;
             }
             if (reactionController.tick()) {
                 return;
             }
-            routeController.tick();
+            if (!lifeController.tick()) {
+                routeController.tick();
+            }
         }
     }
 
@@ -280,6 +288,10 @@ public class CnpcEntity extends PathfinderMob {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
         }
+
+        /* Si conversaba con otro NPC o dormía, atiende al jugador. */
+        lifeController.leaveChat();
+        lifeController.wakeUp();
 
         /* Agachado y con un objeto: regalar. Clic normal: hablar, con o sin objeto en la mano. */
         if (player.isShiftKeyDown() && acceptsGifts() && !player.getItemInHand(hand).isEmpty()) {
@@ -318,6 +330,8 @@ public class CnpcEntity extends PathfinderMob {
         Player player = dialoguePlayerUuid == null ? null : level().getPlayerByUUID(dialoguePlayerUuid);
         if (player != null && player.isAlive()) {
             getLookControl().setLookAt(player, 30.0F, 30.0F);
+        } else {
+            lifeController.lookAtPartner();
         }
         getNavigation().stop();
         setDialogueTicks(remainingTicks - 1);
@@ -334,6 +348,18 @@ public class CnpcEntity extends PathfinderMob {
         setDialogueTicks(Math.max(1, durationTicks));
         dialoguePlayerUuid = player.getUUID();
         getNavigation().stop();
+    }
+
+    /** Dice algo sin que sea para un jugador, por ejemplo a otro NPC. */
+    public void speak(String text, int durationTicks) {
+        entityData.set(DIALOGUE_TEXT, text);
+        setDialogueTicks(Math.max(1, durationTicks));
+        dialoguePlayerUuid = null;
+        getNavigation().stop();
+    }
+
+    public void stopSpeaking() {
+        clearDialogue();
     }
 
     private void clearDialogue() {
@@ -385,6 +411,15 @@ public class CnpcEntity extends PathfinderMob {
 
     public NpcConversationController conversations() {
         return conversationController;
+    }
+
+    public NpcLifeController life() {
+        return lifeController;
+    }
+
+    /** Si está huyendo o atacando. */
+    public boolean isReacting() {
+        return reactionController.reactiveTicks() > 0;
     }
 
     public NpcSocialController social() {
@@ -510,6 +545,7 @@ public class CnpcEntity extends PathfinderMob {
             return damaged;
         }
 
+        lifeController.leaveChat();
         if (source.getEntity() instanceof Player player && player.isAlive()) {
             conversationController.endAll();
             reactionController.start(player);
@@ -521,7 +557,8 @@ public class CnpcEntity extends PathfinderMob {
         tickDoorInteraction();
         updateScheduledRoute();
 
-        if (!routeEnabled) {
+        boolean routineRoute = lifeController.routeId() != null;
+        if (!routeEnabled && !routineRoute) {
             resetMovementTracking();
             return;
         }
@@ -535,7 +572,7 @@ public class CnpcEntity extends PathfinderMob {
             closeInteractingDoorIfAny();
             getNavigation().stop();
 
-            if (schedule.isEmpty() && !getAssignedRouteId().isBlank()) {
+            if (!routineRoute && schedule.isEmpty() && !getAssignedRouteId().isBlank()) {
                 routeEnabled = false;
                 CraftersNpc.LOGGER.debug("Desactivando ruta vacía para NPC {} (RouteId={})", getNpcId(), getAssignedRouteId());
             }
@@ -633,8 +670,13 @@ public class CnpcEntity extends PathfinderMob {
         advanceIndex(baseRoute);
     }
 
+    /** Abre y cierra puertas cuando es la rutina la que mueve al NPC. */
+    public void tickDoors() {
+        tickDoorInteraction();
+    }
+
     private void tickDoorInteraction() {
-        boolean travelling = isTravellingRoute();
+        boolean travelling = lifeController.controlsMovement() || lifeController.isWalkingAlong() ? !getNavigation().isDone() : isTravellingRoute();
         if (interactingDoorPos != null) {
             if (!isDoor(interactingDoorPos)) {
                 interactingDoorPos = null;
@@ -678,8 +720,8 @@ public class CnpcEntity extends PathfinderMob {
     }
 
     /** Indica si el NPC todavía tiene que caminar para llegar a su punto actual. */
-    private boolean isTravellingRoute() {
-        if (!routeEnabled || waitTicks > 0) {
+    public boolean isTravellingRoute() {
+        if (!routeEnabled && lifeController.routeId() == null || waitTicks > 0) {
             return false;
         }
         List<RoutePoint> points = currentRoute();
@@ -875,6 +917,13 @@ public class CnpcEntity extends PathfinderMob {
     }
 
     private void updateScheduledRoute() {
+        String routineRoute = lifeController.routeId();
+        if (routineRoute != null) {
+            if (!routineRoute.equals(activeScheduleRouteId)) {
+                switchEffectiveRoute(routineRoute);
+            }
+            return;
+        }
         if (schedule.isEmpty()) {
             if (!activeScheduleRouteId.isEmpty()) {
                 switchEffectiveRoute("");
@@ -920,7 +969,7 @@ public class CnpcEntity extends PathfinderMob {
     }
 
     private String effectiveRouteId() {
-        return schedule.isEmpty() ? getAssignedRouteId() : activeScheduleRouteId;
+        return schedule.isEmpty() && lifeController.routeId() == null ? getAssignedRouteId() : activeScheduleRouteId;
     }
 
     private List<RoutePoint> currentRoute() {
@@ -939,7 +988,7 @@ public class CnpcEntity extends PathfinderMob {
         }
         cachedStoredRouteSource = List.of();
         cachedRoute = List.of();
-        return schedule.isEmpty() ? route : List.of();
+        return schedule.isEmpty() && lifeController.routeId() == null ? route : List.of();
     }
 
     private static int normalizeWaitTicks(int rawWait) {
@@ -1082,6 +1131,7 @@ public class CnpcEntity extends PathfinderMob {
         /* Las compras de los jugadores son de este NPC, no del preset. */
         NpcShop.clearSales(shopTag);
         tag.put("Shop", shopTag);
+        tag.put("Life", lifeController.config().save());
         tag.put("MainHand", getMainHandItem().saveOptional(registryAccess()));
         tag.put("OffHand", getOffhandItem().saveOptional(registryAccess()));
         return tag;
@@ -1098,6 +1148,9 @@ public class CnpcEntity extends PathfinderMob {
         setGiftData(NpcGiftData.load(tag.getCompound("Gifts")).sanitize());
         setConversation(NpcConversation.load(tag.getCompound("Conversation")).sanitize());
         setShop(NpcShop.load(tag.getCompound("Shop"), registryAccess()));
+        if (tag.contains("Life")) {
+            lifeController.setConfig(NpcLife.load(tag.getCompound("Life")));
+        }
         setItemInHand(InteractionHand.MAIN_HAND, ItemStack.parseOptional(registryAccess(), tag.getCompound("MainHand")));
         setItemInHand(InteractionHand.OFF_HAND, ItemStack.parseOptional(registryAccess(), tag.getCompound("OffHand")));
     }
@@ -1523,7 +1576,7 @@ public class CnpcEntity extends PathfinderMob {
 
     public void reengageRouteNavigation() {
         getNavigation().stop();
-        if (!routeEnabled) {
+        if (lifeController.controlsMovement() || !routeEnabled && lifeController.routeId() == null) {
             return;
         }
         List<RoutePoint> points = currentRoute();
@@ -1537,6 +1590,7 @@ public class CnpcEntity extends PathfinderMob {
     }
 
     public void stopRouteForReaction() {
+        lifeController.interrupt();
         finishCurrentAction();
         waitTicks = 0;
         resetMovementTracking();
@@ -1622,6 +1676,7 @@ public class CnpcEntity extends PathfinderMob {
         tag.put("Conversation", conversation.save());
         tag.put("Shop", shop.save(registryAccess()));
         tag.put(NpcSocialController.MEMORIES_TAG, socialController.save());
+        tag.put("Life", lifeController.save());
 
 
         ListTag scheduleTag = new ListTag();
@@ -1767,6 +1822,7 @@ public class CnpcEntity extends PathfinderMob {
         conversation = NpcConversation.load(tag.getCompound("Conversation"));
         shop = NpcShop.load(tag.getCompound("Shop"), registryAccess());
         socialController.load(tag.getList(NpcSocialController.MEMORIES_TAG, Tag.TAG_COMPOUND));
+        lifeController.load(tag.getCompound("Life"));
 
         schedule.clear();
         activeScheduleRouteId = "";
@@ -1813,6 +1869,21 @@ public class CnpcEntity extends PathfinderMob {
         }
     }
 
+    /**
+     * Dormido no debe girar la cabeza ni moverse, y al conversar solo mira a quien le habla: si no, el juego
+     * le hace mirar también al jugador y tiembla entre los dos. Se llama solo cada pocos ticks.
+     */
+    @Override
+    public void updateControlFlags() {
+        super.updateControlFlags();
+        if (isSleeping()) {
+            goalSelector.setControlFlag(Goal.Flag.MOVE, false);
+        }
+        if (isSleeping() || lifeController.isChatting()) {
+            goalSelector.setControlFlag(Goal.Flag.LOOK, false);
+        }
+    }
+
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
@@ -1830,6 +1901,8 @@ public class CnpcEntity extends PathfinderMob {
     public void remove(RemovalReason reason) {
         finishCurrentAction();
         if (!level().isClientSide) {
+            lifeController.leaveChat();
+            lifeController.remember();
             conversationController.endAll();
             NpcRegistry.untrack(this);
             if (reason.shouldDestroy()) {

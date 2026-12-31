@@ -1,6 +1,7 @@
 package org.crafterscr.craftersnpc.entity;
 
 import org.crafterscr.craftersnpc.CraftersNpc;
+import org.crafterscr.craftersnpc.life.LifeStorage;
 import org.crafterscr.craftersnpc.mission.MissionStorage;
 import org.crafterscr.craftersnpc.storage.NpcIdStorage;
 
@@ -80,6 +81,9 @@ public final class NpcRegistry {
     /** Libera el ID cuando el NPC se elimina de verdad, no cuando se descarga su chunk. */
     public static void releaseOnDestroy(CnpcEntity npc) {
         releasePersistentId(npc, npc.getNpcId());
+        if (npc.level() instanceof ServerLevel serverLevel) {
+            LifeStorage.get(serverLevel.getServer()).forget(npc.getUUID());
+        }
     }
 
     /**
@@ -159,6 +163,17 @@ public final class NpcRegistry {
         }
         ids.sort(String::compareTo);
         return ids;
+    }
+
+    /** Los NPCs que están cargados ahora, en cualquier dimensión. */
+    public static List<CnpcEntity> loaded(MinecraftServer server) {
+        List<CnpcEntity> loaded = new ArrayList<>(ID_BY_NPC.size());
+        for (UUID uuid : ID_BY_NPC.keySet()) {
+            if (resolveEntity(server, uuid) instanceof CnpcEntity npc) {
+                loaded.add(npc);
+            }
+        }
+        return loaded;
     }
 
     private static Entity resolveEntity(MinecraftServer server, UUID uuid) {

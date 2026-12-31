@@ -37,6 +37,16 @@ public final class Config {
         .comment("Máximo de misiones que un jugador puede tener en curso a la vez. 0 = sin límite.")
         .defineInRange("maxActiveMissions", 10, 0, 1_000);
 
+    private static final ModConfigSpec.IntValue NPC_CHAT_FREQUENCY = BUILDER
+        .comment("Cada cuánto conversan entre sí los NPCs que lo tienen activado, en porcentaje.",
+                "100 = normal, 200 = el doble, 0 = nunca.")
+        .defineInRange("npcChatFrequency", 100, 0, 500);
+
+    private static final ModConfigSpec.BooleanValue NPC_CATCH_UP = BUILDER
+        .comment("Si un NPC con rutina puede aparecer cerca de su lugar cuando está lejos y ningún jugador lo ve.",
+                "Con false siempre camina, y no estará en su lugar si la zona donde se quedó no está cargada.")
+        .define("npcCatchUp", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     private Config() {
@@ -64,6 +74,14 @@ public final class Config {
 
     public static int maxActiveMissions() {
         return MAX_ACTIVE_MISSIONS.get();
+    }
+
+    public static int npcChatFrequency() {
+        return NPC_CHAT_FREQUENCY.get();
+    }
+
+    public static boolean npcCatchUp() {
+        return NPC_CATCH_UP.get();
     }
 
     /** Indica si una cantidad supera un límite, teniendo en cuenta que 0 lo desactiva. */

@@ -78,7 +78,7 @@ public final class MissionScreens {
     }
 
     /** NPCs y lugares que se pueden elegir en el editor. */
-    private static CompoundTag library(MinecraftServer server) {
+    public static CompoundTag library(MinecraftServer server) {
         ListTag npcs = new ListTag();
         for (String id : NpcIdStorage.get(server).ids()) {
             CompoundTag tag = new CompoundTag();

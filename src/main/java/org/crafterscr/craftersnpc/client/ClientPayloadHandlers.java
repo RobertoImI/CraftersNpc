@@ -9,6 +9,7 @@ import org.crafterscr.craftersnpc.client.gui.NpcConversationEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcDialogueEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcGiftEditorScreen;
+import org.crafterscr.craftersnpc.client.gui.NpcLifeScreen;
 import org.crafterscr.craftersnpc.client.gui.NpcShopEditorScreen;
 import org.crafterscr.craftersnpc.client.gui.ShopScreen;
 import org.crafterscr.craftersnpc.mission.MissionCard;
@@ -20,6 +21,7 @@ import org.crafterscr.craftersnpc.network.OpenNpcConversationEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcDialogueEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenNpcGiftEditorPayload;
+import org.crafterscr.craftersnpc.network.OpenNpcLifePayload;
 import org.crafterscr.craftersnpc.network.OpenNpcShopEditorPayload;
 import org.crafterscr.craftersnpc.network.OpenShopPayload;
 
@@ -63,6 +65,10 @@ public final class ClientPayloadHandlers {
 
     public static void openNpcShopEditor(OpenNpcShopEditorPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> Minecraft.getInstance().setScreen(new NpcShopEditorScreen(payload)));
+    }
+
+    public static void openNpcLife(OpenNpcLifePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> Minecraft.getInstance().setScreen(new NpcLifeScreen(payload)));
     }
 
     public static void openShop(OpenShopPayload payload, IPayloadContext context) {

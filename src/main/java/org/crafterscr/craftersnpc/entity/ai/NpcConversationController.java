@@ -66,6 +66,11 @@ public class NpcConversationController {
         return npc.getConversation().isUsable() || npc.getShop().isOpen() || missions.hasSomethingFor(player);
     }
 
+    /** Si algún jugador tiene abierta su ventana. */
+    public boolean isBusy() {
+        return !sessions.isEmpty();
+    }
+
     /** Abre la conversación o, si el NPC no tiene, sus misiones o su tienda. */
     public boolean start(ServerPlayer player) {
         if (!hasWindowFor(player)) {

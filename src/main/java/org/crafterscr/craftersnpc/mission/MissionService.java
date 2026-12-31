@@ -7,6 +7,7 @@ import org.crafterscr.craftersnpc.entity.NpcRegistry;
 import org.crafterscr.craftersnpc.friendship.FriendshipLevel;
 import org.crafterscr.craftersnpc.friendship.FriendshipService;
 import org.crafterscr.craftersnpc.gift.NpcGiftData;
+import org.crafterscr.craftersnpc.life.LifeDirector;
 import org.crafterscr.craftersnpc.mission.PlayerMissions.Progress;
 import org.crafterscr.craftersnpc.storage.NpcIdStorage;
 
@@ -447,6 +448,8 @@ public final class MissionService {
 
     /** Todo menos la amistad. */
     private static void giveReward(ServerPlayer player, Mission mission) {
+        LifeDirector.onMissionCompleted(player, NpcIdStorage.get(player.getServer()).ownerOf(mission.giverId()),
+                npcName(player.getServer(), mission.giverId(), mission.giverName()));
         MissionPackage.clear(player, mission);
         for (Mission.Reward reward : mission.rewards()) {
             int remaining = reward.amount();

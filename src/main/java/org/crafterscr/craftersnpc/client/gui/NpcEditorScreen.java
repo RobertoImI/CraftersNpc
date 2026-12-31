@@ -97,6 +97,7 @@ public class NpcEditorScreen extends Screen {
         addLabeledBox(speed, x, y + 120, columnWidth);
         routeButton = Button.builder(Component.literal(displayValue(routeId, "(sin ruta)")), b -> cycleRoute()).bounds(x, y + 156, columnWidth, 20).build();
         addRenderableWidget(routeButton);
+        addRenderableWidget(Button.builder(Component.literal("Rutina y carácter..."), b -> saveAndOpen("cnpc life gui ")).bounds(x, y + 177, columnWidth, 18).build());
         int rightX = x + 174;
         slimModel = Checkbox.builder(Component.literal("Modelo slim"), font).pos(rightX, y + 12).selected(this.slimModel == null ? initialSlimModel : this.slimModel.selected()).build();
         nightMode = Checkbox.builder(Component.literal("Modo nocturno"), font).pos(rightX, y + 48).selected(this.nightMode == null ? initialNightMode : this.nightMode.selected()).build();
